@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+out/
+results/
+*.gguf
+*.tflite
+*.pt2
+*.so
+.env
+kaggle.json
+access_token
