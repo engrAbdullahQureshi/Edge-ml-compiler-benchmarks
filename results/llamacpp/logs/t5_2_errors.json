@@ -1,0 +1,53 @@
+{
+  "Q8_0": [
+    {
+      "class": "attention",
+      "n_tensors": 24,
+      "max_abs_err": 0.03531789779663086,
+      "mean_rmse": 0.000701111028320156,
+      "max_rel_err": 0.0039988732896745205
+    },
+    {
+      "class": "mlp",
+      "n_tensors": 24,
+      "max_abs_err": 0.06414175033569336,
+      "mean_rmse": 0.0007121242063779695,
+      "max_rel_err": 0.0039522829465568066
+    },
+    {
+      "class": "embeddings",
+      "n_tensors": 1,
+      "max_abs_err": 0.006913885474205017,
+      "mean_rmse": 0.0007967713754624128,
+      "max_rel_err": 0.0038729857187718153
+    }
+  ],
+  "Q4_0": [
+    {
+      "class": "attention",
+      "n_tensors": 24,
+      "max_abs_err": 0.6385068893432617,
+      "mean_rmse": 0.011245817528106272,
+      "max_rel_err": 0.08676683157682419
+    },
+    {
+      "class": "mlp",
+      "n_tensors": 24,
+      "max_abs_err": 1.025720238685608,
+      "mean_rmse": 0.01128521712962538,
+      "max_rel_err": 0.06874749064445496
+    },
+    {
+      "class": "embeddings",
+      "n_tensors": 1,
+      "max_abs_err": 0.10662777721881866,
+      "mean_rmse": 0.012771891430020332,
+      "max_rel_err": 0.05973021313548088
+    }
+  ],
+  "reference_agreement_max_abs_diff": {
+    "Q8_0": 0.0,
+    "Q4_0": 0.0
+  },
+  "probe_tensor": "blk.0.ffn_up.weight"
+}

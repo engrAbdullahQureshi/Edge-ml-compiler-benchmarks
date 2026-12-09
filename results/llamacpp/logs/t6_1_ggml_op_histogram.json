@@ -1,0 +1,14 @@
+{
+  "GET_ROWS": 5,
+  "DUP": 1,
+  "SET_ROWS": 25,
+  "ADD": 98,
+  "NORM": 25,
+  "MUL": 25,
+  "MUL_MAT": 49,
+  "VIEW": 96,
+  "PERMUTE": 36,
+  "FLASH_ATTN_EXT": 12,
+  "RESHAPE": 12,
+  "GELU": 12
+}

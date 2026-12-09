@@ -1,0 +1,11 @@
+0.00.732.088 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.09.308.105 I cmn          init: llama threadpool init, n_threads = 4
+0.09.421.522 I 
+0.09.421.681 I system_info: n_threads = 4 (n_threads_batch = 4) / 4 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.09.421.711 I perplexity: tokenizing the input ..
+0.10.596.803 I perplexity: tokenization took 1175.07 ms
+0.10.597.372 I perplexity: calculating perplexity over 40 chunks, n_ctx=512, batch_size=2048, n_seq=4
+1.03.759.847 I perplexity: 53.16 seconds per pass - ETA 8.85 minutes
+[1]7.1590,[2]9.8840,[3]9.7610,[4]9.9840,[5]9.9011,[6]10.2484,[7]10.6263,[8]11.3216,[9]11.7358,[10]12.1471,[11]12.1604,[12]12.4566,[13]12.8747,[14]12.4849,[15]12.2596,[16]12.3743,[17]11.5532,[18]11.7077,[19]11.5932,[20]11.6146,[21]11.2920,[22]11.2547,[23]10.7729,[24]10.2393,[25]9.9584,[26]9.7688,[27]9.4917,[28]9.3359,[29]9.4221,[30]9.3956,[31]9.3020,[32]9.3123,[33]9.1777,[34]9.2305,[35]9.2898,[36]9.4033,[37]9.5900,[38]9.6217,[39]9.5495,[40]9.6148,
+9.06.379.707 I Final estimate: PPL = 9.6148 +/- 0.25366
+

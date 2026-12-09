@@ -1,0 +1,36 @@
+{
+  "bits_per_weight_hand_calculated": {
+    "Q8_0": 8.5,
+    "Q4_0": 4.5,
+    "Q4_K": 4.5
+  },
+  "n_elements_total": 124439808,
+  "files": {
+    "Q8_0": {
+      "predicted_mb": 132.217296,
+      "actual_mb": 136.6592,
+      "histogram_elements": {
+        "F32": 907776,
+        "Q8_0": 123532032
+      }
+    },
+    "Q4_0": {
+      "predicted_mb": 69.997392,
+      "actual_mb": 84.844064,
+      "histogram_elements": {
+        "F32": 907776,
+        "Q6_K": 38597376,
+        "Q4_0": 84934656
+      }
+    },
+    "Q4_K_M": {
+      "predicted_mb": 69.997392,
+      "actual_mb": 91.230752,
+      "histogram_elements": {
+        "F32": 907776,
+        "Q6_K": 63369984,
+        "Q4_K": 60162048
+      }
+    }
+  }
+}

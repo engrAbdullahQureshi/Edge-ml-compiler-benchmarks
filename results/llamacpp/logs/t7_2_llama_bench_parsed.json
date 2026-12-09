@@ -1,0 +1,210 @@
+{
+  "qwen": {
+    "Q8_0": [
+      {
+        "size": "1.76 GiB",
+        "params": "1.78 B",
+        "threads": 1,
+        "test": "pp512",
+        "tps_mean": 15.75,
+        "tps_std": 0.16
+      },
+      {
+        "size": "1.76 GiB",
+        "params": "1.78 B",
+        "threads": 1,
+        "test": "tg128",
+        "tps_mean": 4.84,
+        "tps_std": 0.02
+      },
+      {
+        "size": "1.76 GiB",
+        "params": "1.78 B",
+        "threads": 2,
+        "test": "pp512",
+        "tps_mean": 28.04,
+        "tps_std": 2.83
+      },
+      {
+        "size": "1.76 GiB",
+        "params": "1.78 B",
+        "threads": 2,
+        "test": "tg128",
+        "tps_mean": 8.47,
+        "tps_std": 0.31
+      }
+    ],
+    "Q4_K_M": [
+      {
+        "size": "1.04 GiB",
+        "params": "1.78 B",
+        "threads": 1,
+        "test": "pp512",
+        "tps_mean": 21.05,
+        "tps_std": 0.71
+      },
+      {
+        "size": "1.04 GiB",
+        "params": "1.78 B",
+        "threads": 1,
+        "test": "tg128",
+        "tps_mean": 6.77,
+        "tps_std": 0.07
+      },
+      {
+        "size": "1.04 GiB",
+        "params": "1.78 B",
+        "threads": 2,
+        "test": "pp512",
+        "tps_mean": 40.75,
+        "tps_std": 1.03
+      },
+      {
+        "size": "1.04 GiB",
+        "params": "1.78 B",
+        "threads": 2,
+        "test": "tg128",
+        "tps_mean": 12.3,
+        "tps_std": 0.16
+      }
+    ],
+    "Q2_K": [
+      {
+        "size": "712.33 MiB",
+        "params": "1.78 B",
+        "threads": 1,
+        "test": "pp512",
+        "tps_mean": 20.69,
+        "tps_std": 0.48
+      },
+      {
+        "size": "712.33 MiB",
+        "params": "1.78 B",
+        "threads": 1,
+        "test": "tg128",
+        "tps_mean": 6.89,
+        "tps_std": 0.85
+      },
+      {
+        "size": "712.33 MiB",
+        "params": "1.78 B",
+        "threads": 2,
+        "test": "pp512",
+        "tps_mean": 31.39,
+        "tps_std": 3.54
+      },
+      {
+        "size": "712.33 MiB",
+        "params": "1.78 B",
+        "threads": 2,
+        "test": "tg128",
+        "tps_mean": 12.92,
+        "tps_std": 0.97
+      }
+    ]
+  },
+  "gpt2": {
+    "F16": [
+      {
+        "size": "239.08 MiB",
+        "params": "124.44 M",
+        "threads": 1,
+        "test": "pp512",
+        "tps_mean": 224.84,
+        "tps_std": 14.87
+      },
+      {
+        "size": "239.08 MiB",
+        "params": "124.44 M",
+        "threads": 1,
+        "test": "tg128",
+        "tps_mean": 28.88,
+        "tps_std": 1.49
+      },
+      {
+        "size": "239.08 MiB",
+        "params": "124.44 M",
+        "threads": 2,
+        "test": "pp512",
+        "tps_mean": 392.53,
+        "tps_std": 36.57
+      },
+      {
+        "size": "239.08 MiB",
+        "params": "124.44 M",
+        "threads": 2,
+        "test": "tg128",
+        "tps_mean": 51.23,
+        "tps_std": 3.31
+      }
+    ],
+    "Q8_0": [
+      {
+        "size": "128.64 MiB",
+        "params": "124.44 M",
+        "threads": 1,
+        "test": "pp512",
+        "tps_mean": 189.95,
+        "tps_std": 0.79
+      },
+      {
+        "size": "128.64 MiB",
+        "params": "124.44 M",
+        "threads": 1,
+        "test": "tg128",
+        "tps_mean": 45.46,
+        "tps_std": 2.04
+      },
+      {
+        "size": "128.64 MiB",
+        "params": "124.44 M",
+        "threads": 2,
+        "test": "pp512",
+        "tps_mean": 349.27,
+        "tps_std": 10.64
+      },
+      {
+        "size": "128.64 MiB",
+        "params": "124.44 M",
+        "threads": 2,
+        "test": "tg128",
+        "tps_mean": 67.62,
+        "tps_std": 3.72
+      }
+    ],
+    "Q4_0": [
+      {
+        "size": "79.22 MiB",
+        "params": "124.44 M",
+        "threads": 1,
+        "test": "pp512",
+        "tps_mean": 217.42,
+        "tps_std": 14.84
+      },
+      {
+        "size": "79.22 MiB",
+        "params": "124.44 M",
+        "threads": 1,
+        "test": "tg128",
+        "tps_mean": 61.08,
+        "tps_std": 5.45
+      },
+      {
+        "size": "79.22 MiB",
+        "params": "124.44 M",
+        "threads": 2,
+        "test": "pp512",
+        "tps_mean": 454.92,
+        "tps_std": 11.53
+      },
+      {
+        "size": "79.22 MiB",
+        "params": "124.44 M",
+        "threads": 2,
+        "test": "tg128",
+        "tps_mean": 100.87,
+        "tps_std": 8.09
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+HF name (prefix "transformer.") -> GGUF name
+  wte.weight                         -> token_embd.weight
+  wpe.weight                         -> position_embd.weight
+  h.0.ln_1.weight                    -> blk.0.attn_norm.weight
+  h.0.attn.c_attn.weight             -> blk.0.attn_qkv.weight  (transposed: HF stores Conv1D as (in,out); GGUF stores (out,in))
+  h.0.attn.c_proj.weight             -> blk.0.attn_output.weight  (transposed, same reason)
+  h.0.ln_2.weight                    -> blk.0.ffn_norm.weight
+  h.0.mlp.c_fc.weight                -> blk.0.ffn_up.weight  (transposed)
+  h.0.mlp.c_proj.weight              -> blk.0.ffn_down.weight  (transposed)
+  ln_f.weight                        -> output_norm.weight

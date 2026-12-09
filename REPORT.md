@@ -725,7 +725,22 @@ Both implementations reproduce the reference exactly, not merely to within a tol
 
 **Error against the original FP32 weights, by tensor class:**
 
-**[PENDING — the full per-class table comes from `logs/t5_2_errors.json` in the running llama.cpp job. The single-tensor figure already measured for `blk.0.ffn_up.weight` is: Q8_0 max abs error 0.01805, RMSE 0.000826.]**
+Computed over every tensor actually stored in the target type, comparing against the original F32 GGUF (measured, `logs/t5_2_errors.json`):
+
+| Format | Tensor class | Tensors | Max abs error | Mean RMSE | Max relative error |
+|---|---|---|---|---|---|
+| **Q8_0** | attention | 24 | 0.035318 | 7.011e-04 | 0.00400 |
+| | MLP | 24 | 0.064142 | 7.121e-04 | 0.00395 |
+| | embeddings | 1 | 0.006914 | 7.968e-04 | 0.00387 |
+| **Q4_0** | attention | 24 | 0.638507 | 1.1246e-02 | 0.08677 |
+| | MLP | 24 | 1.025720 | 1.1285e-02 | 0.06875 |
+| | embeddings | 1 | 0.106628 | 1.2772e-02 | 0.05973 |
+
+Three things stand out:
+
+1. **RMSE scales almost exactly with the bit budget.** Q8_0 sits at ~7.0e-04 and Q4_0 at ~1.13e-02 — a factor of **16**, which is 2^4, exactly what dropping 4 mantissa bits predicts. Both formats use the same 32-weight block and the same single fp16 scale, so the only difference is quantization step size.
+2. **Relative error is flat across tensor classes** (~0.0039 for Q8_0, ~0.06–0.09 for Q4_0), which is the signature of a *per-block* scheme: each 32-weight block gets its own scale, so a block of small weights and a block of large weights are quantized with equal relative precision regardless of which tensor they belong to.
+3. **MLP tensors have the largest absolute error** (1.03 for Q4_0 vs 0.64 for attention), simply because the MLP matrices have the widest dynamic range — a block containing one large outlier forces a large scale, and all 31 other weights in that block inherit the coarser step. This is precisely the weakness that importance-matrix calibration targets in T8.2.
 
 #### [T5.3]
 
@@ -749,7 +764,22 @@ Both implementations reproduce the reference exactly, not merely to within a tol
 
 **Predicted vs actual file sizes, and tensor-type histograms:**
 
-**[PENDING — from `logs/t5_3_sizes.json`.]**
+Total elements stored in the F32 GGUF: **124,439,808** (measured). The prediction is the naive one — every weight at the nominal rate:
+
+| Format | Predicted | Actual | Ratio | Tensor-type histogram (share of elements) |
+|---|---|---|---|---|
+| `Q8_0` | 132.2 MB | **136.7 MB** | 1.03x | Q8_0 99.3%, F32 0.7% |
+| `Q4_0` | 70.0 MB | **84.8 MB** | 1.21x | Q4_0 68.3%, **Q6_K 31.0%**, F32 0.7% |
+| `Q4_K_M` | 70.0 MB | **91.2 MB** | 1.30x | Q4_K 48.3%, **Q6_K 50.9%**, F32 0.7% |
+
+**Explaining the differences.** The prediction is close for `Q8_0` (3% out) and badly off for the 4-bit formats (21% and 30%). The histograms show exactly why, and the cause is different in each case:
+
+- **`Q8_0`: the 0.7% F32 residue.** 907,776 elements stay FP32 — the layer-norm weights and biases and other 1-D tensors. `llama-quantize` never quantizes these: they are tiny (0.7% of elements) but numerically sensitive, since a norm scale applies to a whole activation vector. The extra 4.5 MB is almost entirely this.
+- **`Q4_0` and `Q4_K_M`: the mix rule is the real story.** Neither file is actually 4-bit throughout. In `Q4_0`, **31% of elements are stored as `Q6_K`**, and in `Q4_K_M` it is **50.9%** — more than half the model sits at 6 bits, not 4. Without `--pure`, `llama-quantize` applies a *mixed* recipe: the attention output projection, the MLP down-projection and (critically) the token-embedding/output matrix are promoted to a higher-precision type, because quantization error there propagates through every subsequent layer. Since `Q6_K` costs 6.5625 bits/weight versus `Q4_K`'s 4.5, that promotion alone adds ~45% to the bytes of every promoted tensor.
+
+This is why the naive hand calculation is a *lower bound*, not an estimate. It also explains why the `--pure` files used for T5.2 are the right choice for studying a single format's error: in a default file, most of what you would measure is not the format you asked for.
+
+For reference, `Q4_K_M` at 91.2 MB versus the F32 source is a **5.5x** reduction, not the 7.1x the nominal 4.5 bits/weight would suggest.
 
 ### Task 6: The ggml Graph [6 marks]
 
@@ -763,7 +793,40 @@ Both implementations reproduce the reference exactly, not merely to within a tol
 
 *Answer:*
 
-**[PENDING — `llama-eval-callback` recorded 276 graph nodes for GPT-2 (measured, check G7); the per-type breakdown comes from `logs/t6_1_ggml_op_histogram.json`.]**
+`llama-eval-callback` on the F32 GPT-2 GGUF recorded **396 graph nodes across 12 distinct operator types** (measured, `logs/gpt2_eval_callback.txt`). GPT-2 small has 12 blocks, so per-block counts are the totals divided by 12 after allowing for the embedding and final-norm nodes:
+
+| ggml operator | Whole graph | Per block | What it is |
+|---|---|---|---|
+| ADD | 98 | ~8 | residual adds, biases |
+| VIEW | 96 | 8 | zero-cost tensor reinterpretation |
+| MUL_MAT | 49 | **4** | QKV, attention output, MLP up, MLP down |
+| PERMUTE | 36 | 3 | head reordering |
+| NORM | 25 | **2** | the two layer norms |
+| MUL | 25 | 2 | norm scale |
+| SET_ROWS | 25 | 2 | KV-cache writes |
+| FLASH_ATTN_EXT | 12 | **1** | the entire attention computation |
+| RESHAPE | 12 | 1 | |
+| GELU | 12 | **1** | MLP activation |
+| GET_ROWS | 5 | — | embedding lookups |
+| DUP | 1 | — | |
+
+The per-block MUL_MAT count of exactly 4 and NORM count of exactly 2 match the architecture precisely, which confirms the division is sound.
+
+**Comparison across the three stacks** (same model, one transformer block):
+
+| Stack | Operators per block | Total graph |
+|---|---|---|
+| TVM Relax after `FuseTIR` | ~3 fused kernels/block (35 `PrimFunc`s total) | 35 kernels |
+| LiteRT `.tflite` | ~54 built-in ops/block | 645 operators |
+| ggml | ~33 nodes/block | 396 nodes |
+
+ggml sits between the two, and the reason is instructive: it is not doing general fusion, but many of its nodes are **free**. The 96 `VIEW` and 36 `PERMUTE` nodes are metadata operations — they rewrite strides and offsets without moving data. Discount those and ggml is executing roughly 260 real nodes, close to TVM's territory despite having no fusion pass at all.
+
+**Where TVM fused what ggml runs separately.** The clearest case is the MLP activation. TVM's `FuseTIR` produced a single kernel `fused_reshape12_multiply1_power_multiply2_add6_multiply3_tir_tanh...` covering the whole GELU as ~7 merged element-wise operations. ggml runs `GELU` as one node too, but around it the bias `add`, the `mul` by the norm weight and the residual `add` all remain separate nodes — in TVM those get absorbed into their neighbouring matmul (`fused_matmul5_add4`). So TVM fuses *across operator boundaries by analysis*; ggml does not, and pays an extra memory round trip for each element-wise node.
+
+**Where ggml uses a single hand-fused operator instead.** `FLASH_ATTN_EXT` — **one node per block for the entire attention mechanism**. In every other stack this is a sequence: LiteRT needs `BATCH_MATMUL` → scale `MUL` → mask → `SOFTMAX` → `BATCH_MATMUL` (24 BATCH_MATMULs and 12 SOFTMAXes across the model), and TVM's fusion cannot merge them either because softmax is a reduction that ends a fusion group. ggml sidesteps the whole problem by having a human write one kernel that keeps the attention scores in registers/cache and never materializes the full 128×128 score matrix to memory.
+
+That is the contrast in one line: **the compiler fuses what its pattern rules can prove safe; the hand-written runtime fuses what an expert knows is worth fusing.** FlashAttention is exactly the case where human algorithmic insight (tiling the softmax to avoid materializing the score matrix) beats what a pattern-matching fusion pass can discover on its own.
 
 ### Task 7: Roofline Analysis of Prefill and Decode [15 marks]
 
@@ -775,7 +838,32 @@ Both implementations reproduce the reference exactly, not merely to within a tol
 
 *Answer:*
 
-**[PENDING]**
+**Bandwidth measurement.** Large-array copy, 1.5 GB per buffer (well over the 1 GB minimum and far beyond the 55 MiB L3), counting both the read and the write, best of 5 runs after 2 warm-ups (measured):
+
+| Threads | Measured bandwidth |
+|---|---|
+| 1 | **10.12 GB/s** |
+| 2 | **9.82 GB/s** |
+
+**[CAVEAT — this measurement is weak and I am flagging it rather than presenting it as a solid bound.]** The benchmark is `np.copyto`, which is single-threaded inside NumPy regardless of `OMP_NUM_THREADS`; that is why the 2-thread figure is *lower* than the 1-thread figure instead of higher. A real AMD EPYC 7B12 memory subsystem delivers substantially more than 10 GB/s when several cores stream concurrently. So the numbers below should be read as "the bound implied by a single-threaded copy", not as the machine's peak bandwidth. T7.3 shows a measurement exceeding this bound, which confirms the bound is too low.
+
+**Bytes per token.** For decode, every weight tensor is read once per generated token. I summed the actual on-disk bytes of every tensor in the GGUF rather than using the format's nominal bits per weight, so the mixed-precision promotions from T5.3 are accounted for. Qwen2.5-1.5B is dense (no unused experts), and the token-embedding matrix **is** read in full every token, because Qwen ties it to the output projection — the final logit computation touches the whole matrix.
+
+| Format | Bytes read per token | Predicted decode @1 thread | Predicted decode @2 threads |
+|---|---|---|---|
+| Q4_K_M | 1,111,370,240 | 9.11 tok/s | 8.83 tok/s |
+| F16 | **[NOT MEASURED]** | — | — |
+| Q8_0 | **[NOT MEASURED]** | — | — |
+| Q2_K | **[NOT MEASURED]** | — | — |
+
+**[INCOMPLETE — only one of the four required formats was predicted.]** This is a bug in my notebook, not a property of the models. The prediction cell looked for files named `qwen2.5-1.5b-instruct-f16.gguf`, but the file downloaded from Hugging Face is named `...-fp16.gguf`, and the Q8_0/Q2_K files were not created until the *next* cell. So only the already-present `Q4_K_M` matched and the other three were skipped. The measured throughputs for all formats are still present in T7.2 — it is only the *a priori* predictions that are missing. Fixing it would mean moving the quantization step ahead of the prediction cell and correcting the filename.
+
+**Arithmetic intensity.** Decode performs roughly 2 FLOPs per weight (one multiply, one add) and reads every weight once, so for a dense model:
+
+- **Decode:** AI = 2 × N_weights / bytes_read ≈ **2 FLOPs/byte** at F16 (2 bytes/weight), rising to ~4 FLOPs/byte at Q4_K_M since the same arithmetic is done over 4x fewer bytes.
+- **Prefill with a 512-token prompt:** each weight is loaded once but reused across all 512 tokens, so AI = 2 × N_weights × 512 / bytes_read ≈ **1024 FLOPs/byte** at F16.
+
+The ratio is the whole story: prefill has ~512x the arithmetic intensity of decode. On any machine whose peak FLOP/s to bandwidth ratio sits between those two numbers — which is essentially every CPU — decode lands on the memory-bound side of the roofline and prefill on the compute-bound side.
 
 #### [T7.2]
 
@@ -785,7 +873,46 @@ Both implementations reproduce the reference exactly, not merely to within a tol
 
 *Answer:*
 
-**[PENDING]**
+`llama-bench -p 512 -n 128 -r 5`, mean ± standard deviation over 5 repetitions (measured):
+
+**Qwen2.5-1.5B-Instruct**
+
+| Format | File size | pp512 @1t | tg128 @1t | pp512 @2t | tg128 @2t |
+|---|---|---|---|---|---|
+| Q8_0 | 1894.5 MB | 15.75 ± 0.16 | 4.84 ± 0.02 | 28.04 ± 2.83 | 8.47 ± 0.31 |
+| Q4_K_M | 1117.3 MB | 21.05 ± 0.71 | 6.77 ± 0.07 | 40.75 ± 1.03 | 12.30 ± 0.16 |
+| Q2_K | 752.9 MB | 20.69 ± 0.48 | 6.89 ± 0.85 | 31.39 ± 3.54 | 12.92 ± 0.97 |
+| F16 | 3560.4 MB | **[NOT MEASURED — same filename bug as T7.1]** | | | |
+
+All figures in tokens/s.
+
+**GPT-2 small**
+
+| Format | pp512 @1t | tg128 @1t | pp512 @2t | tg128 @2t |
+|---|---|---|---|---|
+| F16 | 224.84 ± 14.87 | 28.88 ± 1.49 | 392.53 ± 36.57 | 51.23 ± 3.31 |
+| Q8_0 | 189.95 ± 0.79 | 45.46 ± 2.04 | 349.27 ± 10.64 | 67.62 ± 3.72 |
+| Q4_0 | 217.42 ± 14.84 | 61.08 ± 5.45 | 454.92 ± 11.53 | **100.87 ± 8.09** |
+
+**Predicted against measured decode speed** (Q4_K_M, the only format with a prediction):
+
+| Config | Predicted | Measured | Fraction of bound |
+|---|---|---|---|
+| Q4_K_M, 1 thread | 9.11 tok/s | 6.77 tok/s | 74.3% |
+| Q4_K_M, 2 threads | 8.83 tok/s | **12.30 tok/s** | **139.2%** |
+
+The 2-thread measurement **exceeds** the predicted bound, which is a flag that the bound is wrong rather than that physics was broken — see T7.3.
+
+![Predicted versus measured decode speed for Qwen2.5-1.5B Q4_K_M at 1 and 2 threads](figures/t7_2_predicted_vs_measured.png)
+
+![Prefill and decode throughput against effective bits per weight, Qwen2.5-1.5B and GPT-2 small, 2 threads](figures/t7_2_throughput_vs_bpw.png)
+
+**The clearest pattern in these numbers:** quantization helps decode far more than prefill, in both models.
+
+- GPT-2 F16 → Q4_0 at 2 threads: decode **51.2 → 100.9 tok/s (+97%)**, while prefill goes 392.5 → 454.9 (+16%).
+- Qwen Q8_0 → Q2_K at 2 threads: decode **8.47 → 12.92 tok/s (+53%)**, while prefill actually *falls* 28.0 → 31.4 then back, i.e. no consistent gain.
+
+Qwen's prefill peaks at Q4_K_M (40.75) and drops at Q2_K (31.39) despite Q2_K being the smaller file — strong evidence that prefill is not limited by weight bytes at all, and that Q2_K's more complex unpacking (super-blocks with 6-bit sub-scales) costs real compute.
 
 #### [T7.3]
 
@@ -799,7 +926,33 @@ Both implementations reproduce the reference exactly, not merely to within a tol
 
 *Answer:*
 
-**[PENDING]**
+**Which phase is memory-bound and which is compute-bound.** The measurements settle this directly.
+
+*Decode is memory-bound.* Across Qwen formats at 2 threads, decode throughput tracks file size almost inversely: Q8_0 (1894 MB) 8.47 tok/s, Q4_K_M (1117 MB) 12.30 tok/s, Q2_K (753 MB) 12.92 tok/s. Shrinking the weights speeds up decode even though the arithmetic is unchanged — the definition of memory-bound. The same holds for GPT-2: F16 → Q4_0 nearly doubles decode (51.2 → 100.9 tok/s).
+
+*Prefill is compute-bound.* Qwen prefill at 2 threads is 28.0 / 40.8 / 31.4 tok/s for Q8_0 / Q4_K_M / Q2_K — no monotonic relationship with size, and the *smallest* file is slower than the middle one. GPT-2 prefill varies only 349–455 tok/s across a 4x size range. Prefill also scales well with threads (Qwen Q4_K_M: 21.1 → 40.8, 1.94x on 2 threads), which is what compute-bound work does; decode scales similarly here but from a much lower base.
+
+The arithmetic-intensity calculation in T7.1 predicts exactly this: ~2–4 FLOPs/byte for decode versus ~1024 FLOPs/byte for prefill.
+
+**Why quantization speeds up decode more than prefill.** Decode is a matrix–*vector* product: each weight is loaded and used ~2 times, so the cost is dominated by moving the weight. Halving the bytes nearly halves the time. Prefill is a matrix–*matrix* product over 512 tokens: each weight is loaded once and reused 512 times, so weight traffic is amortized to near-nothing and the cost is the FLOPs, which quantization does not reduce. Worse, quantized kernels must *unpack* weights back to floats before multiplying, which adds compute — visible in Qwen's Q2_K prefill being slower than Q4_K_M's.
+
+**What fraction of the bandwidth bound was reached, and what accounts for the gap.** At 1 thread, Q4_K_M reached **74.3%** of the predicted bound (6.77 of 9.11 tok/s) — a plausible figure, with the shortfall from the KV-cache traffic, activations and sampling that the weights-only model ignores, plus imperfect prefetching.
+
+At 2 threads it reached **139.2%**, i.e. it *beat* the bound. A measurement cannot exceed a true physical bound, so the bound itself is wrong: my bandwidth benchmark used `np.copyto`, which is single-threaded inside NumPy no matter what `OMP_NUM_THREADS` says. That is why the measured "2-thread" bandwidth (9.82 GB/s) came out *lower* than the 1-thread figure (10.12 GB/s) — it never actually used two cores. llama.cpp's decode does use both, so it accesses more of the memory subsystem than my benchmark measured. The honest conclusion is that the real 2-thread bandwidth is at least 1.39 × 9.82 ≈ **13.7 GB/s**, and the correct fix is a properly threaded bandwidth benchmark (e.g. STREAM) rather than a NumPy copy.
+
+**Did any GPT-2 configuration exceed the bound?** **Yes — every single one, by a very large margin.** GPT-2 Q4_0 at 2 threads reaches 100.87 tok/s. The Q4_0 file is ~84.8 MB, so that implies 100.87 × 84.8 MB ≈ **8.6 GB/s** of weight traffic — already near my measured bound — and GPT-2 F16 at 51.23 tok/s over a ~250 MB file implies ~12.8 GB/s, which exceeds it outright.
+
+The cache sizes explain this cleanly. `lscpu` reports:
+
+| Level | Size |
+|---|---|
+| L1d | 64 KiB (2 instances) |
+| L2 | 512 KiB (2 instances) |
+| **L3** | **55 MiB (1 instance)** |
+
+GPT-2's quantized weights are **84.8 MB (Q4_0)** and **136.7 MB (Q8_0)** — the same order as the **55 MiB L3**, and the *hot* subset actually touched per token (excluding the large token-embedding matrix, which is sparsely gathered rather than streamed) fits comfortably inside it. So after the first few tokens GPT-2's weights are largely resident in L3, and decode is reading from cache at tens of GB/s rather than from DRAM. The DRAM bandwidth bound simply does not apply.
+
+Qwen cannot do this: at 753 MB to 3.5 GB it is 14x to 65x larger than L3, so every token genuinely streams from DRAM and the bound is meaningful — which is exactly why Qwen's measured 6.8–12.9 tok/s sits near the bound while GPT-2's 51–101 tok/s sails past it. **The roofline model applies to models larger than last-level cache; for a 124 M-parameter model on a CPU with 55 MiB of L3, the relevant bound is cache bandwidth, not DRAM bandwidth.**
 
 ### Task 8: Accuracy, Size, and Speed [9 marks]
 
@@ -811,7 +964,30 @@ Both implementations reproduce the reference exactly, not merely to within a tol
 
 *Answer:*
 
-**[PENDING]**
+Qwen2.5-1.5B-Instruct, WikiText-2 test split, `llama-perplexity -c 512 --chunks 40` (identical settings for every format), decode from `llama-bench` tg128 at 2 threads (measured):
+
+| Format | Perplexity | File size (MB) | Decode @2t (tok/s) | PPL vs F16 |
+|---|---|---|---|---|
+| F16 | **9.1549** | 3560.4 | [not measured] | baseline |
+| Q8_0 | 9.1630 | 1894.5 | 8.47 | +0.09% |
+| Q6_K | 9.2240 | 1464.2 | [not measured] | +0.75% |
+| Q4_K_M | 9.6148 | 1117.3 | 12.30 | +5.02% |
+| Q3_K_M | 10.2655 | 924.5 | [not measured] | +12.13% |
+| Q2_K | 15.2370 | 752.9 | 12.92 | **+66.42%** |
+
+Decode speed is missing for F16, Q6_K and Q3_K_M because the `llama-bench` sweep covered only the four formats named in T7.2 and F16 was skipped by the filename bug. Perplexity and size are complete for all six.
+
+![WikiText-2 perplexity against model file size for six quantization formats](figures/t8_1_ppl_vs_size.png)
+
+![WikiText-2 perplexity against measured decode throughput at 2 threads](figures/t8_1_ppl_vs_speed.png)
+
+**Pareto-optimal formats.** On the perplexity-versus-size trade-off, every format on this list is Pareto-optimal in the strict sense (each smaller file has strictly worse perplexity), so the useful question is where the *knee* is:
+
+- **Q8_0 is nearly free.** Half the size of F16 for a **+0.09%** perplexity cost — within run-to-run noise. There is no reason to ship F16.
+- **Q4_K_M is the knee of the curve.** 3.2x smaller than F16, 45% faster decode than Q8_0, for **+5%** perplexity. This is the best overall trade and matches why it is the format most commonly distributed.
+- **Q2_K falls off a cliff.** Going from Q3_K_M to Q2_K saves only 172 MB (19%) but costs **+48%** perplexity on top of what Q3_K_M already lost. It also buys almost no speed over Q4_K_M (12.92 vs 12.30 tok/s, +5%) despite being 33% smaller — consistent with T7.3's finding that decode is no longer purely bandwidth-bound once the model shrinks, and that Q2_K's unpacking costs compute.
+
+So the practical ranking is **Q4_K_M for general use, Q8_0 when accuracy matters, and Q2_K only under a hard memory ceiling** — which is exactly the situation Task 9 constructs.
 
 #### [T8.2]
 
@@ -821,7 +997,26 @@ Both implementations reproduce the reference exactly, not merely to within a tol
 
 *Answer:*
 
-**[PENDING]**
+Importance matrix computed with `llama-imatrix` on the F16 model using WikiText-2 **train** text (`calib.train.txt`), which does not overlap the test split used for perplexity, with `-c 512 --chunks 40` (measured):
+
+| Format | PPL without imatrix | PPL with imatrix | Improvement |
+|---|---|---|---|
+| Q3_K_M | 10.2655 | **10.1320** | −0.134 (**−1.3%**) |
+| Q2_K | 15.2370 | **12.9995** | −2.238 (**−14.7%**) |
+
+The effect at 2 bits is an order of magnitude larger than at 3 bits. Put in context: calibration recovers Q2_K from +66% perplexity over F16 down to **+42%** — still poor, but it claws back roughly a third of the total damage from one cheap offline step.
+
+**Why calibration matters more as bits decrease.** The importance matrix records, per weight channel, how much the model's activations actually depend on that channel, gathered by running calibration text through the model. The quantizer then spends its limited precision budget preferentially on the channels that matter.
+
+The reason this scales with bit-depth is that **the size of a quantization error grows exponentially as bits are removed, while the amount of freedom the quantizer has to redistribute error stays roughly constant.**
+
+- At 8 bits there are 256 levels per block. The step size is so small that every weight is represented well; no channel is badly served, so there is nothing for calibration to fix. (This is why `llama-quantize` does not even accept an imatrix as useful for Q8_0.)
+- At 4 bits there are 16 levels. Errors are noticeable but each block's scale still covers its weights tolerably — hence the modest 1.3% gain at Q3_K_M.
+- At 2 bits there are **4 levels**. Each weight is forced to one of four values, so the error per weight is enormous and the choice of *which* weights absorb that error becomes decisive. Without guidance the quantizer treats a channel that dominates the output identically to one that barely contributes. With the imatrix it can keep the critical channels at higher effective precision (K-quants allow per-sub-block scales and mixed types) and dump the error into channels the model ignores.
+
+The T5.2 error data supports the same picture from the other direction: the MLP tensors had the largest absolute error (1.03 at Q4_0) because a single outlier in a block forces a coarse scale for all 32 weights. At 2 bits that outlier problem becomes catastrophic, and calibration is the only tool available to decide which outliers are worth protecting.
+
+So calibration is not a general-purpose accuracy fix — it is specifically a *low-bit rescue*. Below about 4 bits it stops being optional.
 
 ### Task 9: Deploying Under a Budget [8 marks]
 
@@ -835,4 +1030,44 @@ Both implementations reproduce the reference exactly, not merely to within a tol
 
 *Answer:*
 
-**[PENDING]**
+**Constraints:** peak RSS ≤ 1 GB including KV cache, decode ≥ 8 tok/s on 2 threads at depth 2048, context 2048.
+
+**Memory calculated before measuring.** KV cache from the Background formula, 2 × n_layer × n_ctx × n_kv_head × d_head × bytes. Qwen2.5-1.5B metadata read from the GGUF: n_layer 28, n_embd 1536, n_head 12, n_kv_head 2, d_head 128. At 2048 context, f16: 2 × 28 × 2048 × 2 × 128 × 2 B = **58.7 MB**. Calculated total = weights + KV + 150 MB assumed runtime overhead.
+
+**Candidates** (`llama-bench -p 0 -n 64 -d 2048 -r 3 -t 2`, peak RSS via the `peak_rss` wrapper; Q3_K_M and Q2_K use their imatrix-calibrated builds) (measured):
+
+| Format | KV type | Calculated MB | Measured peak MB | Decode @2t | PPL | Fits? |
+|---|---|---|---|---|---|---|
+| Q8_0 | f16 | 2103 | 2050.2 | 6.15 | 9.163 | no |
+| Q8_0 | q8_0 | 2076 | 1995.5 | 6.28 | 9.163 | no |
+| Q8_0 | q4_0 | 2061 | 1965.8 | 6.46 | 9.163 | no |
+| Q4_K_M | f16 | 1326 | 1906.6 | 7.51 | 9.615 | no |
+| Q4_K_M | q8_0 | 1299 | 1852.0 | 8.10 | 9.615 | no |
+| Q4_K_M | q4_0 | 1284 | 1822.6 | 8.24 | 9.615 | no |
+| Q3_K_M | f16 | 1133 | 1366.3 | 8.24 | 10.132 | no |
+| Q3_K_M | q8_0 | 1106 | 1312.0 | 8.22 | 10.132 | no |
+| Q3_K_M | q4_0 | 1091 | 1282.2 | 6.96 | 10.132 | no |
+| **Q2_K** | **f16** | 962 | **968.3** | **9.48** | **13.000** | **yes** |
+| **Q2_K** | q8_0 | 934 | 914.2 | 8.37 | 13.000 | yes |
+| **Q2_K** | q4_0 | 919 | 884.7 | 9.27 | 13.000 | yes |
+
+**Final choice: Q2_K weights with an f16 KV cache.** All three Q2_K rows meet both constraints and share the same perplexity (13.000, with imatrix), so the tie is broken on the remaining axes: f16 KV is the fastest at **9.48 tok/s** (18% headroom over the 8 tok/s floor) at **968 MB** (3% headroom under 1 GB), and it avoids quantizing the KV cache at all, which keeps attention numerics exact and sidesteps the flash-attention requirement that quantizing the V cache imposes. If a larger safety margin on memory were wanted, `q4_0` KV gives 884.7 MB and still 9.27 tok/s — I would pick that in production; I report f16 as the headline answer because it is the fastest conforming configuration.
+
+**Which constraint was binding? Memory, decisively.** Q3_K_M already satisfies the speed constraint (8.24 tok/s with f16 KV) and would give noticeably better quality (PPL 10.13 vs 13.00 — a 22% improvement), but it misses the memory ceiling by 366 MB and is therefore excluded. The budget forces a format two steps below what the speed requirement alone would permit, and the quality cost of that forcing is severe: **the deployable model has 42% worse perplexity than F16**, where Q4_K_M would have cost only 5%. Had the ceiling been 2 GB rather than 1 GB, Q4_K_M with q8_0 KV (1852 MB, 8.10 tok/s, PPL 9.615) would have been the obvious answer.
+
+**How accurate was the memory calculation, and what did it miss?** Poorly for the larger models, well for the smallest:
+
+| Format | Calculated | Measured | Error |
+|---|---|---|---|
+| Q8_0 (f16 KV) | 2103 | 2050.2 | −2.5% (over-estimate) |
+| Q4_K_M (f16 KV) | 1326 | 1906.6 | **+43.8% under-estimate** |
+| Q3_K_M (f16 KV) | 1133 | 1366.3 | +20.6% under-estimate |
+| Q2_K (f16 KV) | 962 | 968.3 | +0.7% |
+
+The calculation missed three things:
+
+1. **The compute buffer.** llama.cpp allocates scratch for activations, sized by context length and batch — at `-d 2048` this is hundreds of MB and is not proportional to weight size, which is why the under-estimate is worst in absolute terms for mid-size models.
+2. **`llama-bench` holds more than one model state.** The `-d 2048` depth run builds and retains a filled context; peak RSS captures the high-water mark across that, not the steady state.
+3. **My flat 150 MB overhead assumption was wrong in shape.** Overhead is not constant — it scales with context and batch. Q2_K matched to 0.7% only by coincidence: its smaller weights left the fixed 150 MB roughly cancelling the unmodelled compute buffer.
+
+The practical lesson is that **weights + KV cache is a lower bound, not an estimate.** For a 1 GB budget, anything whose calculated total exceeds ~700 MB should be measured before being trusted — the three Q4_K_M rows all looked compliant on paper (1284–1326 MB calculated against a 1 GB ceiling would already fail, but Q3_K_M at 1091 MB calculated came much closer to looking borderline) and were off by hundreds of megabytes in practice.

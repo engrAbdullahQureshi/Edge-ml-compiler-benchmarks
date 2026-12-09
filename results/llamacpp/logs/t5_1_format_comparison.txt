@@ -1,0 +1,4 @@
+Format        Weights  Graph              Generated code      Tokenizer   Hyperparameters
+GGUF          yes      no (built at load)  no                  yes (vocab) yes (metadata kv)
+.tflite       yes      yes (FlatBuffer op list)  no (dispatched to XNNPACK/builtin kernels)  no   no (shapes only)
+TVM .so       yes (baked into module as constants or args)  no (consumed at compile time)  yes (LLVM IR/asm)  no   no
