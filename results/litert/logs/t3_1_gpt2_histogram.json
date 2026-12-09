@@ -1,0 +1,18 @@
+{
+  "CAST": 1,
+  "RESHAPE": 185,
+  "EMBEDDING_LOOKUP": 1,
+  "ADD": 88,
+  "SELECT_V2": 1,
+  "MEAN": 50,
+  "SQUARED_DIFFERENCE": 25,
+  "RSQRT": 25,
+  "MUL": 63,
+  "SUB": 25,
+  "FULLY_CONNECTED": 49,
+  "SLICE": 36,
+  "TRANSPOSE": 48,
+  "BATCH_MATMUL": 24,
+  "SOFTMAX": 12,
+  "GELU": 12
+}

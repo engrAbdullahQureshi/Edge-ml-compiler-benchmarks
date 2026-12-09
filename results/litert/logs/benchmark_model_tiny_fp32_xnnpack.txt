@@ -1,0 +1,80 @@
+INFO: STARTING!
+INFO: Log parameter values verbosely: [0]
+INFO: Num threads: [2]
+INFO: Graph: [/kaggle/working/ai624_a5/models/tiny_fp32.tflite]
+INFO: Signature to run: []
+INFO: Enable op profiling: [1]
+INFO: #threads used for CPU inference: [2]
+INFO: Use xnnpack: [1]
+INFO: Loaded model /kaggle/working/ai624_a5/models/tiny_fp32.tflite
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: XNNPACK delegate created.
+INFO: Explicitly applied XNNPACK delegate, and the model graph will be completely executed by the delegate.
+INFO: The input model file size (MB): 0.003476
+INFO: Initialized session in 0.793ms.
+INFO: Running benchmark for at least 1 iterations and at least 0.5 seconds but terminate if exceeding 150 seconds.
+INFO: count=42219 first=34 curr=10 min=5 max=97 avg=11.4586 std=2 p5=10 median=11 p95=14
+
+INFO: Running benchmark for at least 50 iterations and at least 1 seconds but terminate if exceeding 150 seconds.
+INFO: count=67092 first=28 curr=7 min=7 max=439 avg=13.257 std=4 p5=8 median=13 p95=17
+
+INFO: Inference timings in us: Init: 793, First inference: 34, Warmup (avg): 11.4586, Inference (avg): 13.257
+INFO: Note: as the benchmark tool itself affects memory footprint, the following is only APPROXIMATE to the actual memory footprint of the model at runtime. Take the information at your discretion.
+INFO: Memory footprint delta from the start of the tool (MB): init=3.08203 overall=5.15234
+INFO: Profiling Info for Benchmark Initialization:
+============================== Run Order ==============================
+	                             [node type]	  [first]	 [avg ms]	     [%]	  [cdf%]	  [mem KB]	[times called]	[Name]
+	                 ModifyGraphWithDelegate	    0.100	    0.100	 70.423%	 70.423%	   612.000	        1	ModifyGraphWithDelegate/0
+	                         AllocateTensors	    0.042	    0.042	 29.577%	100.000%	     0.000	        1	AllocateTensors/0
+
+============================== Top by Computation Time ==============================
+	                             [node type]	  [first]	 [avg ms]	     [%]	  [cdf%]	  [mem KB]	[times called]	[Name]
+	                 ModifyGraphWithDelegate	    0.100	    0.100	 70.423%	 70.423%	   612.000	        1	ModifyGraphWithDelegate/0
+	                         AllocateTensors	    0.042	    0.042	 29.577%	100.000%	     0.000	        1	AllocateTensors/0
+
+Number of nodes executed: 2
+============================== Summary by node type ==============================
+	                             [Node type]	  [count]	  [avg ms]	    [avg %]	    [cdf %]	  [mem KB]	[times called]
+	                 ModifyGraphWithDelegate	        1	     0.100	    70.423%	    70.423%	   612.000	        1
+	                         AllocateTensors	        1	     0.042	    29.577%	   100.000%	     0.000	        1
+
+Timings (microseconds): count=1 curr=142
+Memory (bytes): count=0
+2 nodes observed
+
+
+
+INFO: Operator-wise Profiling Info for Regular Benchmark Runs:
+============================== Run Order ==============================
+	                             [node type]	  [first]	 [avg ms]	     [%]	  [cdf%]	  [mem KB]	[times called]	[Name]
+	           Transpose (ND, X32) Transpose	    0.003	    0.001	 13.528%	 13.528%	     0.000	        1	Delegate/Transpose (ND, X32) Transpose:0
+	           Convolution (NHWC, F32) IGEMM	    0.006	    0.004	 54.564%	 68.091%	     0.000	        1	Delegate/Convolution (NHWC, F32) IGEMM:1
+	           Transpose (ND, X32) Transpose	    0.002	    0.001	 19.468%	 87.560%	     0.000	        1	Delegate/Transpose (ND, X32) Transpose:2
+	                           Sum (ND) Mean	    0.002	    0.001	 12.385%	 99.945%	     0.000	        1	Delegate/Sum (ND) Mean:3
+	          Fully Connected (NC, F32) GEMM	    0.000	    0.000	  0.036%	 99.981%	     0.000	        1	Delegate/Fully Connected (NC, F32) GEMM:4
+	                  Unary Elementwise (NC)	    0.000	    0.000	  0.019%	100.000%	     0.000	        1	Delegate/Unary Elementwise (NC):5
+
+============================== Top by Computation Time ==============================
+	                             [node type]	  [first]	 [avg ms]	     [%]	  [cdf%]	  [mem KB]	[times called]	[Name]
+	           Convolution (NHWC, F32) IGEMM	    0.006	    0.004	 54.564%	 54.564%	     0.000	        1	Delegate/Convolution (NHWC, F32) IGEMM:1
+	           Transpose (ND, X32) Transpose	    0.002	    0.001	 19.468%	 74.032%	     0.000	        1	Delegate/Transpose (ND, X32) Transpose:2
+	           Transpose (ND, X32) Transpose	    0.003	    0.001	 13.528%	 87.560%	     0.000	        1	Delegate/Transpose (ND, X32) Transpose:0
+	                           Sum (ND) Mean	    0.002	    0.001	 12.385%	 99.945%	     0.000	        1	Delegate/Sum (ND) Mean:3
+	          Fully Connected (NC, F32) GEMM	    0.000	    0.000	  0.036%	 99.981%	     0.000	        1	Delegate/Fully Connected (NC, F32) GEMM:4
+	                  Unary Elementwise (NC)	    0.000	    0.000	  0.019%	100.000%	     0.000	        1	Delegate/Unary Elementwise (NC):5
+
+Number of nodes executed: 6
+============================== Summary by node type ==============================
+	                             [Node type]	  [count]	  [avg ms]	    [avg %]	    [cdf %]	  [mem KB]	[times called]
+	           Convolution (NHWC, F32) IGEMM	        1	     0.004	    66.667%	    66.667%	     0.000	        1
+	           Transpose (ND, X32) Transpose	        2	     0.002	    33.333%	   100.000%	     0.000	        2
+	                  Unary Elementwise (NC)	        1	     0.000	     0.000%	   100.000%	     0.000	        1
+	                           Sum (ND) Mean	        1	     0.000	     0.000%	   100.000%	     0.000	        1
+	          Fully Connected (NC, F32) GEMM	        1	     0.000	     0.000%	   100.000%	     0.000	        1
+
+Timings (microseconds): count=67092 first=13 curr=2 min=2 max=425 avg=7.56986 std=3
+Memory (bytes): count=0
+6 nodes observed
+
+
+

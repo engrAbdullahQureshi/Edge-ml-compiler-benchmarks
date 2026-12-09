@@ -1,0 +1,59 @@
+aten.native_layer_norm.default
+<built-in function getitem>
+aten.view.default
+aten.addmm.default
+aten.view.default
+aten.split_with_sizes.default
+<built-in function getitem>
+<built-in function getitem>
+<built-in function getitem>
+aten.view.default
+aten.permute.default
+aten.view.default
+aten.permute.default
+aten.view.default
+aten.permute.default
+aten.permute.default
+aten.expand.default
+aten.view.default
+aten.expand.default
+aten.view.default
+aten.bmm.default
+aten.view.default
+aten.mul.Tensor
+aten.add.Tensor
+aten._softmax.default
+aten._assert_tensor_metadata.default
+aten.clone.default
+aten.expand.default
+aten.view.default
+aten.expand.default
+aten.view.default
+aten.bmm.default
+aten.view.default
+aten.permute.default
+aten.clone.default
+aten.view.default
+aten.view.default
+aten.addmm.default
+aten.view.default
+aten.clone.default
+aten.add.Tensor
+aten.native_layer_norm.default
+<built-in function getitem>
+aten.view.default
+aten.addmm.default
+aten.view.default
+aten.mul.Tensor
+aten.pow.Tensor_Scalar
+aten.mul.Tensor
+aten.add.Tensor
+aten.mul.Tensor
+aten.tanh.default
+aten.add.Tensor
+aten.mul.Tensor
+aten.view.default
+aten.addmm.default
+aten.view.default
+aten.clone.default
+aten.add.Tensor

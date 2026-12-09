@@ -1,0 +1,346 @@
+/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+Platform: kaggle, session: litert, python: /usr/bin/python3, CPUs usable: [0, 1, 2, 3]
+typing-inspection 0.4.4 requires typing-extensions>=4.15.0, but you have typing-extensions 4.12.2 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+google-genai 2.12.1 requires typing-extensions<5.0.0,>=4.14.0, but you have typing-extensions 4.12.2 which is incompatible.
+langchain-protocol 0.0.20 requires typing-extensions<5.0.0,>=4.13.0, but you have typing-extensions 4.12.2 which is incompatible.
+openai 2.54.0 requires typing-extensions<5,>=4.14, but you have typing-extensions 4.12.2 which is incompatible.
+WORK:    /kaggle/working/ai624_a5
+SCRATCH: /tmp/ai624_scratch
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop2       20G  348K   20G   1% /kaggle/working
+overlay         8.0T  5.6T  2.5T  70% /
+
+session: litert
+python: 3.13.18
+platform: Linux-6.18.55+-x86_64-with-glibc2.39
+vcpus: 4
+threads used: 2
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           48 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               AuthenticAMD
+Model name:                              AMD EPYC 7B12
+CPU family:                              23
+Model:                                   49
+Thread(s) per core:                      2
+Core(s) per socket:                      2
+Socket(s):                               1
+Stepping:                                0
+BogoMIPS:                                4499.99
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext ssbd ibrs ibpb stibp vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 clzero xsaveerptr arat umip rdpid
+Hypervisor vendor:                       K
+[PASS] C1 environment report: kaggle, 4 vCPUs, GPU present: False
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (283287 > 1024). Running this sequence through the model will result in indexing errors
+
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (283287 > 1024). Running this sequence through the model will result in indexing errors
+[PASS] C2 evaluation data: images (200, 3, 224, 224), windows (50, 128)
+Failed to load /usr/local/lib/python3.13/dist-packages/torchao/_C_cutlass_90a.abi3.so: Could not load this library: /usr/local/lib/python3.13/dist-packages/torchao/_C_cutlass_90a.abi3.so
+
+Failed to load /usr/local/lib/python3.13/dist-packages/torchao/_C_cutlass_90a.abi3.so: Could not load this library: /usr/local/lib/python3.13/dist-packages/torchao/_C_cutlass_90a.abi3.so
+Failed to load /usr/local/lib/python3.13/dist-packages/torchao/_C_mxfp8.cpython-310-x86_64-linux-gnu.so: Could not load this library: /usr/local/lib/python3.13/dist-packages/torchao/_C_mxfp8.cpython-310-x86_64-linux-gnu.so
+
+Failed to load /usr/local/lib/python3.13/dist-packages/torchao/_C_mxfp8.cpython-310-x86_64-linux-gnu.so: Could not load this library: /usr/local/lib/python3.13/dist-packages/torchao/_C_mxfp8.cpython-310-x86_64-linux-gnu.so
+Downloading: "https://download.pytorch.org/models/resnet18-f37072fd.pth" to /root/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth
+  0%|          | 0.00/44.7M [00:00<?, ?B/s]
+  0%|          | 0.00/44.7M [00:00<?, ?B/s] 79%|███████▉  | 35.5M/44.7M [00:00<00:00, 372MB/s]
+ 79%|███████▉  | 35.5M/44.7M [00:00<00:00, 372MB/s]100%|██████████| 44.7M/44.7M [00:00<00:00, 387MB/s]
+100%|██████████| 44.7M/44.7M [00:00<00:00, 387MB/s]
+
+
+[PASS] C3 ResNet-18 export: max abs diff 0.00e+00
+[PASS] C4 GPT-2 export: max abs diff 0.00e+00
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+
+ResNet-18: 69 operator nodes as exported, 91 after run_decompositions()
+     20  aten.conv2d.default
+     20  aten.batch_norm.default
+     17  aten.relu_.default
+      8  aten.add_.Tensor
+      1  aten.max_pool2d.default
+      1  aten.adaptive_avg_pool2d.default
+      1  aten.flatten.using_ints
+      1  aten.linear.default
+
+GPT-2: 615 operator nodes as exported, 760 after run_decompositions()
+    134  aten.view.default
+     64  aten.add.Tensor
+     60  aten.transpose.int
+     60  aten.mul.Tensor
+     48  aten.addmm.default
+     37  aten.dropout.default
+     36  <built-in function getitem>
+     25  aten.layer_norm.default
+     24  aten.matmul.default
+     15  aten._assert_tensor_metadata.default
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+Saved:
+  /kaggle/working/ai624_a5/models/resnet18.pt2  (47.6 MB)
+  /kaggle/working/ai624_a5/models/gpt2.pt2  (499.1 MB)
+
+On your own computer:
+  pip install ai-edge-model-explorer==0.1.34 torch==2.11.0
+  model-explorer resnet18.pt2 gpt2.pt2
+[PASS] L1 imports and versions: {'ai-edge-litert': '2.2.0', 'litert-torch': '0.9.4', 'ai-edge-quantizer': '0.9.0'}
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+[PASS] L2 tiny conversion (XNNPACK): max abs diff 2.24e-08
+[PASS] L3 XNNPACK disabled: max abs diff 2.24e-08
+Operators: {'TRANSPOSE': 2, 'CONV_2D': 1, 'SUM': 1, 'FULLY_CONNECTED': 1, 'GELU': 1}
+XNNPACK latency:  {'median_ms': 0.02659000000448941, 'min_ms': 0.024879999955373933, 'max_ms': 0.08402999992540572}
+built-in latency: {'median_ms': 0.04617499996584229, 'min_ms': 0.045290000002751185, 'max_ms': 0.0757899999825895}
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+Saved:
+  /kaggle/working/ai624_a5/models/tiny.pt2  (0.0 MB)
+  /kaggle/working/ai624_a5/models/tiny_fp32.tflite  (0.0 MB)
+
+On your own computer:
+  pip install ai-edge-model-explorer==0.1.34 torch==2.11.0
+  model-explorer tiny.pt2 tiny_fp32.tflite
+Model name: /kaggle/working/ai624_a5/models/tiny_fp32.tflite
+Original model size: 3.39 KiB
+Quantized model size: 2.84 KiB
+Quantization Ratio: 0.84 (1.2x smaller)
+Total time: 5.64 ms
+[PASS] L4 quantizer: 3476 -> 2904 bytes, max abs diff 1.81e-04
+XNNPACK: Explicitly applied XNNPACK delegate, and the model graph will be completely executed by the delegate.
+
+######## with XNNPACK
+Operator-wise Profiling Info for Regular Benchmark Runs:
+============================== Run Order ==============================
+	                             [node type]	  [first]	 [avg ms]	     [%]	  [cdf%]	  [mem KB]	[times called]	[Name]
+	           Transpose (ND, X32) Transpose	    0.003	    0.001	 13.528%	 13.528%	     0.000	        1	Delegate/Transpose (ND, X32) Transpose:0
+	           Convolution (NHWC, F32) IGEMM	    0.006	    0.004	 54.564%	 68.091%	     0.000	        1	Delegate/Convolution (NHWC, F32) IGEMM:1
+	           Transpose (ND, X32) Transpose	    0.002	    0.001	 19.468%	 87.560%	     0.000	        1	Delegate/Transpose (ND, X32) Transpose:2
+	                           Sum (ND) Mean	    0.002	    0.001	 12.385%	 99.945%	     0.000	        1	Delegate/Sum (ND) Mean:3
+	          Fully Connected (NC, F32) GEMM	    0.000	    0.000	  0.036%	 99.981%	     0.000	        1	Delegate/Fully Connected (NC, F32) GEMM:4
+	                  Unary Elementwise (NC)	    0.000	    0.000	  0.019%	100.000%	     0.000	        1	Delegate/Unary Elementwise (NC):5
+
+============================== Top by Computation Time ==============================
+	                             [node type]	  [first]	 [avg ms]	     [%]	  [cdf%]	  [mem KB]	[times called]	[Name]
+	           Convolution (NHWC, F32) IGEMM	    0.006	    0.004	 54.564%	 54.564%	     0.000	        1	Delegate/Convolution (NHWC, F32) IGEMM:1
+	           Transpose (ND, X32) Transpose	    0.002	    0.001	 19.468%	 74.032%	     0.000	        1	Delegate/Transpose (ND, X32) Transpose:2
+	           Transpose (ND, X32) Transpose	    0.003	    0.001	 13.528%	 87.560%	     0.000	        1	Delegate/Transpose (ND, X32) Transpose:0
+	                           Sum (ND) Mean	    0.002	    0.001	 12.385%	 99.945%	     0.000	        1	Delegate/Sum (ND) Mean:3
+	          Fully Connected (NC, F32) GEMM	    0.000	    0.000	  0.036%	 99.981%	     0.000	        1	Delegate/Fully Connected (NC, F32) GEMM:4
+	                  Unary Elementw
+
+######## built-in kernels only
+Operator-wise Profiling Info for Regular Benchmark Runs:
+============================== Run Order ==============================
+	                             [node type]	  [first]	 [avg ms]	     [%]	  [cdf%]	  [mem KB]	[times called]	[Name]
+	                               TRANSPOSE	    0.003	    0.002	 11.217%	 11.217%	     0.000	        1	[__main__.TinyNet/torch.nn.modules.conv.Conv2d_conv;1]:0
+	                                 CONV_2D	    0.016	    0.009	 63.111%	 74.328%	     0.000	        1	[__main__.TinyNet;;__main__.TinyNet/torch.nn.modules.conv.Conv2d_conv;1]:1
+	                               TRANSPOSE	    0.002	    0.002	 11.049%	 85.377%	     0.000	        1	[__main__.TinyNet;1]:2
+	                                     SUM	    0.003	    0.002	 12.365%	 97.742%	     0.000	        1	[__main__.TinyNet;2]:3
+	                         FULLY_CONNECTED	    0.001	    0.000	  1.427%	 99.169%	     0.000	        1	[__main__.TinyNet/torch.nn.modules.linear.Linear_fc;2]:4
+	                                    GELU	    0.001	    0.000	  0.831%	100.000%	     0.000	        1	[serving_default_output_0_output]:5
+
+============================== Top by Computation Time ==============================
+	                             [node type]	  [first]	 [avg ms]	     [%]	  [cdf%]	  [mem KB]	[times called]	[Name]
+	                                 CONV_2D	    0.016	    0.009	 63.111%	 63.111%	     0.000	        1	[__main__.TinyNet;;__main__.TinyNet/torch.nn.modules.conv.Conv2d_conv;1]:1
+	                                     SUM	    0.003	    0.002	 12.365%	 75.476%	     0.000	        1	[__main__.TinyNet;2]:3
+	                               TRANSPOSE	    0.003	    0.002	 11.217%	 86.693%	     0.000	        1	[__main__.TinyNet/torch.nn.modules.conv.Conv2d_conv;1]:0
+	                               TRANSPOSE	    0.002	    0.002	 11.049%	 97.742%	     0.000	        1	[__main__.TinyNet;1]:2
+	                         FULLY_CONNECTED	    0.001	    0.000	  1.427%	 99.169%	     0.000	        
+[PASS] L5 benchmark tool: per-operator tables printed; logs saved
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+[PASS] L6 ResNet-18 conversion: max abs logit diff 9.54e-06
+Top operators: [('CONV_2D', 20), ('ADD', 8), ('PAD', 4), ('TRANSPOSE', 1), ('PADV2', 1), ('MAX_POOL_2D', 1), ('SUM', 1), ('FULLY_CONNECTED', 1)]
+ResNet-18 parameters: 11,689,512
+GPT-2 parameters:     124,439,808
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+
+/usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+[FAIL] T3.1 GPT-2 tflite conversion: max abs logit diff 1.53e-03
+ResNet-18 tflite operator histogram:
+     20  CONV_2D
+      8  ADD
+      4  PAD
+      1  TRANSPOSE
+      1  PADV2
+      1  MAX_POOL_2D
+      1  SUM
+      1  FULLY_CONNECTED
+
+GPT-2 tflite operator histogram:
+    185  RESHAPE
+     88  ADD
+     63  MUL
+     50  MEAN
+     49  FULLY_CONNECTED
+     48  TRANSPOSE
+     36  SLICE
+     25  SQUARED_DIFFERENCE
+     25  RSQRT
+     25  SUB
+     24  BATCH_MATMUL
+     12  SOFTMAX
+     12  GELU
+      1  CAST
+      1  EMBEDDING_LOOKUP
+
+Total LiteRT ops: resnet18 37, gpt2 645
+(compare with ATen op-node counts from T1.1: resnet18 ~69, gpt2 depends on run_decompositions choice)
+
+Example fused op: CONV_2D in the tflite graph absorbs the preceding bias-add (count=20); the FP32 ATen graph has separate convolution and add nodes.
+Example decomposed op: FULLY_CONNECTED in GPT-2 may be split into a batched MatMul-like sequence depending on rank; check FULLY_CONNECTED count = 49
+Example inserted transpose/layout change: TRANSPOSE count in ResNet-18 = 1 (NCHW -> NHWC layout change the converter inserts for conv kernels)
+
+Conversion log stages (ResNet-18), grep for pass/stage markers:
+  (converter did not print pass names at default log level; see litert_torch log level docs)
+resnet18: XNNPACK 20.6823 ms, built-in 73.2400 ms
+  delegation: Explicitly applied XNNPACK delegate, and the model graph will be partially executed by the delegate w/ 2 delegate kernels.
+  delegate partitions: see log
+  top-5 ops with XNNPACK: []
+  top-5 ops built-in:     []
+gpt2: XNNPACK 196.6444 ms, built-in 1328.8145 ms
+  delegation: Explicitly applied XNNPACK delegate, and the model graph will be partially executed by the delegate w/ 13 delegate kernels.
+  delegate partitions: see log
+  top-5 ops with XNNPACK: []
+  top-5 ops built-in:     []
+[PASS] T3.2 delegation+profiling: see logs/t3_2_delegation_profile.json
+Model name: /kaggle/working/ai624_a5/models/resnet18_fp32.tflite
+Original model size: 44.61 MiB
+Quantized model size: 11.26 MiB
+Quantization Ratio: 0.25 (4.0x smaller)
+Total time: 38.59 ms
+Generating Quantization Parameters::   0%|          | 0/647 [00:00<?, ?it/s]
+Generating Quantization Parameters::   0%|          | 0/647 [00:00<?, ?it/s]Generating Quantization Parameters::   1%|          | 4/647 [00:00<00:23, 27.72it/s]
+Generating Quantization Parameters::   1%|          | 4/647 [00:00<00:23, 27.72it/s]Generating Quantization Parameters::  49%|████▉     | 316/647 [00:00<00:00, 1541.57it/s]
+Generating Quantization Parameters::  49%|████▉     | 316/647 [00:00<00:00, 1541.57it/s]Generating Quantization Parameters::  97%|█████████▋| 628/647 [00:00<00:00, 2147.67it/s]
+Generating Quantization Parameters::  97%|█████████▋| 628/647 [00:00<00:00, 2147.67it/s]Generating Quantization Parameters:: 100%|██████████| 647/647 [00:00<00:00, 1798.16it/s]
+Generating Quantization Parameters:: 100%|██████████| 647/647 [00:00<00:00, 1798.16it/s]
+
+
+Applying Transformations to tensors::   0%|          | 0/766 [00:00<?, ?it/s]
+Applying Transformations to tensors::   0%|          | 0/766 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 766/766 [00:00<00:00, 151078.57it/s]
+Applying Transformations to tensors:: 100%|██████████| 766/766 [00:00<00:00, 151078.57it/s]
+
+
+Model name: /kaggle/working/ai624_a5/models/gpt2_fp32.tflite
+Original model size: 472.28 MiB
+Quantized model size: 120.38 MiB
+Quantization Ratio: 0.25 (3.9x smaller)
+Total time: 531.02 ms
+{
+  "sizes_bytes": {
+    "resnet18_fp32": 46776720,
+    "resnet18_int8": 11810208,
+    "gpt2_fp32": 495226140,
+    "gpt2_int8": 126225728
+  },
+  "latency_ms_xnnpack_2t": {
+    "resnet18_fp32": 20.789751500046805,
+    "resnet18_int8": 24.60802299998477,
+    "gpt2_fp32": 195.55576999999857,
+    "gpt2_int8": 168.57401900000468
+  },
+  "resnet18_top1_agreement_int8_vs_fp32": 0.985,
+  "gpt2_perplexity_fp32": 64.7720718383789,
+  "gpt2_perplexity_int8": 99.78427124023438
+}
+
+Summary table:
+metric              ResNet-18        GPT-2
+size MB                 46.78       495.23
+size MB (int8)          11.81       126.23
+lat ms (fp32)         20.7898     195.5558
+lat ms (int8)         24.6080     168.5740
+Saved:
+  /kaggle/working/ai624_a5/models/resnet18_int8.tflite  (11.8 MB)
+  /kaggle/working/ai624_a5/models/gpt2_int8.tflite  (126.2 MB)
+
+On your own computer:
+  pip install ai-edge-model-explorer==0.1.34 torch==2.11.0
+  model-explorer resnet18_int8.tflite gpt2_int8.tflite
+[PASS] T3.3 dynamic-range quantization: resnet top1 98.5%, gpt2 ppl fp32=64.772 int8=99.784
+PASS   C1 environment report: kaggle, 4 vCPUs, GPU present: False
+PASS   C2 evaluation data: images (200, 3, 224, 224), windows (50, 128)
+PASS   C3 ResNet-18 export: max abs diff 0.00e+00
+PASS   C4 GPT-2 export: max abs diff 0.00e+00
+MANUAL C5 Model Explorer: manual check: did both graphs render?
+PASS   L1 imports and versions: {'ai-edge-litert': '2.2.0', 'litert-torch': '0.9.4', 'ai-edge-quantizer': '0.9.0'}
+PASS   L2 tiny conversion (XNNPACK): max abs diff 2.24e-08
+PASS   L3 XNNPACK disabled: max abs diff 2.24e-08
+PASS   L4 quantizer: 3476 -> 2904 bytes, max abs diff 1.81e-04
+PASS   L5 benchmark tool: per-operator tables printed; logs saved
+PASS   L6 ResNet-18 conversion: max abs logit diff 9.54e-06
+FAIL   T3.1 GPT-2 tflite conversion: max abs logit diff 1.53e-03
+PASS   T3.2 delegation+profiling: see logs/t3_2_delegation_profile.json
+PASS   T3.3 dynamic-range quantization: resnet top1 98.5%, gpt2 ppl fp32=64.772 int8=99.784
+
+Failed: ['T3.1 GPT-2 tflite conversion']
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+[NbConvertApp] Writing 490896 bytes to __notebook__.ipynb
+[NbConvertApp] Converting notebook __notebook__.ipynb to html
+[NbConvertApp] Writing 905941 bytes to __results__.html

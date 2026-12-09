@@ -1,0 +1,6 @@
+{
+  "pytorch_resnet18": 50.53507799993895,
+  "pytorch_gpt2": 370.27011749978556,
+  "tvm_resnet18_metaschedule": 102.0740724998177,
+  "tvm_gpt2_metaschedule": 1884.6983420003198
+}

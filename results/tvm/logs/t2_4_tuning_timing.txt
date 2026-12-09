@@ -1,0 +1,2 @@
+ResNet-18 MetaSchedule: 512 trials (16 tasks x 32), tuned+compiled in 3019.6s (50.3 min)
+GPT-2 MetaSchedule: 224 trials (7 tasks x 32), tuned+compiled in 1284.6s (21.4 min)

@@ -1,0 +1,46 @@
+ResNet-18: 11,689,512 parameters, 69 operator nodes as exported, 91 after run_decompositions()
+Top 10 operators (as exported):
+     20  aten.conv2d.default
+     20  aten.batch_norm.default
+     17  aten.relu_.default
+      8  aten.add_.Tensor
+      1  aten.max_pool2d.default
+      1  aten.adaptive_avg_pool2d.default
+      1  aten.flatten.using_ints
+      1  aten.linear.default
+Top 10 operators (after run_decompositions):
+     21  <built-in function getitem>
+     20  aten.convolution.default
+     20  aten._native_batch_norm_legit_no_training.default
+     17  aten.relu.default
+      8  aten.add.Tensor
+      1  aten.max_pool2d_with_indices.default
+      1  aten.mean.dim
+      1  aten.view.default
+      1  aten.permute.default
+      1  aten.addmm.default
+
+GPT-2: 124,439,808 parameters, 615 operator nodes as exported, 760 after run_decompositions()
+Top 10 operators (as exported):
+    134  aten.view.default
+     64  aten.add.Tensor
+     60  aten.transpose.int
+     60  aten.mul.Tensor
+     48  aten.addmm.default
+     37  aten.dropout.default
+     36  <built-in function getitem>
+     25  aten.layer_norm.default
+     24  aten.matmul.default
+     15  aten._assert_tensor_metadata.default
+Top 10 operators (after run_decompositions):
+    220  aten.view.default
+     64  aten.add.Tensor
+     61  <built-in function getitem>
+     61  aten.permute.default
+     60  aten.mul.Tensor
+     49  aten.expand.default
+     49  aten.clone.default
+     48  aten.addmm.default
+     25  aten.native_layer_norm.default
+     24  aten.bmm.default
+

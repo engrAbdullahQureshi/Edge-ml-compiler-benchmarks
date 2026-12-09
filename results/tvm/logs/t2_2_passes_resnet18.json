@@ -1,0 +1,56 @@
+[
+  [
+    "import",
+    {
+      "relax_ops": 72,
+      "call_tir": 0,
+      "fused_fn_calls": 0,
+      "primfuncs": 0
+    }
+  ],
+  [
+    "LegalizeOps",
+    {
+      "relax_ops": 1,
+      "call_tir": 72,
+      "fused_fn_calls": 0,
+      "primfuncs": 32
+    }
+  ],
+  [
+    "AnnotateTIROpPattern",
+    {
+      "relax_ops": 1,
+      "call_tir": 72,
+      "fused_fn_calls": 0,
+      "primfuncs": 32
+    }
+  ],
+  [
+    "FuseOps",
+    {
+      "relax_ops": 1,
+      "call_tir": 25,
+      "fused_fn_calls": 0,
+      "primfuncs": 32
+    }
+  ],
+  [
+    "FuseTIR",
+    {
+      "relax_ops": 0,
+      "call_tir": 42,
+      "fused_fn_calls": 0,
+      "primfuncs": 28
+    }
+  ],
+  [
+    "DeadCodeElimination",
+    {
+      "relax_ops": 0,
+      "call_tir": 42,
+      "fused_fn_calls": 0,
+      "primfuncs": 28
+    }
+  ]
+]

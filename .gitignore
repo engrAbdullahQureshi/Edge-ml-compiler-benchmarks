@@ -2,11 +2,16 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 out/
-results/
+
+# Model files and other large binaries are reproducible from the commands in README.md
 *.gguf
 *.tflite
 *.pt2
 *.so
+*.npy
+*.raw
+
+# Secrets
 .env
 kaggle.json
 access_token

@@ -1,0 +1,17 @@
+{
+  "sizes_bytes": {
+    "resnet18_fp32": 46776720,
+    "resnet18_int8": 11810208,
+    "gpt2_fp32": 495226140,
+    "gpt2_int8": 126225728
+  },
+  "latency_ms_xnnpack_2t": {
+    "resnet18_fp32": 20.789751500046805,
+    "resnet18_int8": 24.60802299998477,
+    "gpt2_fp32": 195.55576999999857,
+    "gpt2_int8": 168.57401900000468
+  },
+  "resnet18_top1_agreement_int8_vs_fp32": 0.985,
+  "gpt2_perplexity_fp32": 64.7720718383789,
+  "gpt2_perplexity_int8": 99.78427124023438
+}

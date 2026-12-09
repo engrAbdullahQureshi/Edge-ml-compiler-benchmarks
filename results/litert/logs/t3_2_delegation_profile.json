@@ -1,0 +1,16 @@
+{
+  "resnet18": {
+    "xnnpack_ms": 20.682326500036652,
+    "builtin_ms": 73.2400145000156,
+    "top5_xnnpack": [],
+    "top5_builtin": [],
+    "n_partitions_xnnpack": null
+  },
+  "gpt2": {
+    "xnnpack_ms": 196.64444899990485,
+    "builtin_ms": 1328.814525999917,
+    "top5_xnnpack": [],
+    "top5_builtin": [],
+    "n_partitions_xnnpack": null
+  }
+}
