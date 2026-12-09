@@ -3,8 +3,8 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-LOGS = pathlib.Path('/home/user/pa5_work/results/pa5-llamacpp/ai624_a5/logs')
-OUT = pathlib.Path('/home/user/pa5_work/submission/figures')
+LOGS = pathlib.Path('/home/user/edge-bench/results/bench-llamacpp/benchmarks/logs')
+OUT = pathlib.Path('/home/user/edge-bench/results archive/figures')
 OUT.mkdir(parents=True, exist_ok=True)
 
 BLUE, ORANGE, AQUA = '#257de0', '#f47230', '#00b894'
@@ -33,7 +33,7 @@ def tps(model, fmt, test, threads):
     return None
 
 
-# ---------- Figure 1: T7.2 predicted vs measured decode ----------
+# ---------- Figure 1: step 7.2 predicted vs measured decode ----------
 cfgs = [(k, v) for k, v in roof.items() if v.get('predicted_tps')]
 fig, ax = plt.subplots(figsize=(5.0, 3.2))
 x = range(len(cfgs))
@@ -98,7 +98,7 @@ fig.tight_layout(rect=[0, 0, 1, 0.94])
 fig.savefig(OUT / 't7_2_throughput_vs_bpw.png')
 plt.close(fig)
 
-# ---------- Figure 3: T8.1 perplexity vs file size ----------
+# ---------- Figure 3: step 8.1 perplexity vs file size ----------
 fig, ax = plt.subplots(figsize=(5.4, 3.4))
 fmts = [f for f in ORDER if f in t8]
 xs = [t8[f]['size_mb'] for f in fmts]
@@ -116,7 +116,7 @@ ax.set_ylim(min(ys) * 0.93, max(ys) * 1.12)
 fig.savefig(OUT / 't8_1_ppl_vs_size.png')
 plt.close(fig)
 
-# ---------- Figure 4: T8.1 perplexity vs decode speed ----------
+# ---------- Figure 4: step 8.1 perplexity vs decode speed ----------
 have = [f for f in ORDER if f in t8 and t8[f].get('decode_tps_2t')]
 fig, ax = plt.subplots(figsize=(5.4, 3.4))
 xs = [t8[f]['decode_tps_2t'] for f in have]

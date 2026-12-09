@@ -10,8 +10,8 @@
 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
 Platform: kaggle, session: tvm, python: /usr/bin/python3, CPUs usable: [0, 1, 2, 3]
 fresh-process import: 0.25.0 0.1.12
-WORK:    /kaggle/working/ai624_a5
-SCRATCH: /tmp/ai624_scratch
+WORK:    /kaggle/working/benchmarks
+SCRATCH: /tmp/bench_scratch
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/loop2       20G  356K   20G   1% /kaggle/working
 overlay         8.0T  5.6T  2.5T  70% /
@@ -49,12 +49,22 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 [transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (283287 > 1024). Running this sequence through the model will result in indexing errors
 [PASS] C2 evaluation data: images (200, 3, 224, 224), windows (50, 128)
 Downloading: "https://download.pytorch.org/models/resnet18-f37072fd.pth" to /root/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth
-  0%|          | 0.00/44.7M [00:00<?, ?B/s]
-  0%|          | 0.00/44.7M [00:00<?, ?B/s] 20%|██        | 9.00M/44.7M [00:00<00:00, 94.3MB/s]
- 20%|██        | 9.00M/44.7M [00:00<00:00, 94.3MB/s] 54%|█████▎    | 24.0M/44.7M [00:00<00:00, 131MB/s] 
- 54%|█████▎    | 24.0M/44.7M [00:00<00:00, 131MB/s]  82%|████████▏ | 36.6M/44.7M [00:00<00:00, 131MB/s]
- 82%|████████▏ | 36.6M/44.7M [00:00<00:00, 131MB/s]100%|██████████| 44.7M/44.7M [00:00<00:00, 126MB/s]
-100%|██████████| 44.7M/44.7M [00:00<00:00, 126MB/s]
+
+  0%|          | 0.00/44.7M [00:00<?, ?B/s]
+
+  0%|          | 0.00/44.7M [00:00<?, ?B/s]
+ 20%|██        | 9.00M/44.7M [00:00<00:00, 94.3MB/s]
+
+ 20%|██        | 9.00M/44.7M [00:00<00:00, 94.3MB/s]
+ 54%|█████▎    | 24.0M/44.7M [00:00<00:00, 131MB/s] 
+
+ 54%|█████▎    | 24.0M/44.7M [00:00<00:00, 131MB/s] 
+ 82%|████████▏ | 36.6M/44.7M [00:00<00:00, 131MB/s]
+
+ 82%|████████▏ | 36.6M/44.7M [00:00<00:00, 131MB/s]
+100%|██████████| 44.7M/44.7M [00:00<00:00, 126MB/s]
+
+100%|██████████| 44.7M/44.7M [00:00<00:00, 126MB/s]
 
 
 [PASS] C3 ResNet-18 export: max abs diff 0.00e+00
@@ -92,8 +102,8 @@ GPT-2: 615 operator nodes as exported, 760 after run_decompositions()
 /usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
   return cls.__new__(cls, *args)
 Saved:
-  /kaggle/working/ai624_a5/models/resnet18.pt2  (47.6 MB)
-  /kaggle/working/ai624_a5/models/gpt2.pt2  (499.1 MB)
+  /kaggle/working/benchmarks/models/resnet18.pt2  (47.6 MB)
+  /kaggle/working/benchmarks/models/gpt2.pt2  (499.1 MB)
 
 On your own computer:
   pip install ai-edge-model-explorer==0.1.34 torch==2.11.0
@@ -333,7 +343,7 @@ GPT-2: 124,439,808 parameters, 615 operator nodes as exported, 760 after run_dec
      48  aten.addmm.default
      25  aten.native_layer_norm.default
      24  aten.bmm.default
-Note: we count AFTER run_decompositions() throughout this assignment, since that is the graph TVM/LiteRT actually import (run_decompositions expands composite ATen ops into the core ATen set).
+Note: we count AFTER run_decompositions() throughout this study, since that is the graph TVM/LiteRT actually import (run_decompositions expands composite ATen ops into the core ATen set).
 /usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
   return cls.__new__(cls, *args)
 
@@ -677,7 +687,7 @@ Not-fused PrimFuncs in GPT-2 (12 total):
   reshape15
 [FAIL] T2.2 pass pipeline (real models): resnet18 {'relax_ops': 0, 'call_tir': 42, 'fused_fn_calls': 0, 'primfuncs': 28}, gpt2 {'relax_ops': 1, 'call_tir': 270, 'fused_fn_calls': 0, 'primfuncs': 35}
 ResNet-18 fused+DLight compiled in 5.8s
-2026-12-08 22:08:10 [INFO] Logging directory: /kaggle/working/ai624_a5/tuning/resnet18/logs
+2026-12-08 22:08:10 [INFO] Logging directory: /kaggle/working/benchmarks/tuning/resnet18/logs
 2026-12-08 22:12:53 [INFO] LocalRunner: max_workers = 1
 2026-12-08 22:12:56 [INFO] [task_scheduler.cc:172] Initializing Task #0: "fused_conv2d9_subtract4_divide4_expand_dims3_multiply4_expand_dims3_add11_relu4"
 2026-12-08 22:12:56 [INFO] [task_scheduler.cc:172] Initializing Task #1: "fused_matmul_add13"
@@ -1849,10 +1859,10 @@ Total latency (us): 71812.2
 Total trials: 512
 Total latency (us): 71812.2
 
-[22:58:09] /project/src/relax/transform/meta_schedule.cc:95: Warning: Creating JSONDatabase. Workload at: /kaggle/working/ai624_a5/tuning/resnet18/database_workload.json, Tuning records at: /kaggle/working/ai624_a5/tuning/resnet18/database_tuning_record.json
-[22:58:09] /project/src/relax/transform/meta_schedule.cc:95: Warning: Creating JSONDatabase. Workload at: /kaggle/working/ai624_a5/tuning/resnet18/database_workload.json, Tuning records at: /kaggle/working/ai624_a5/tuning/resnet18/database_tuning_record.json
+[22:58:09] /project/src/relax/transform/meta_schedule.cc:95: Warning: Creating JSONDatabase. Workload at: /kaggle/working/benchmarks/tuning/resnet18/database_workload.json, Tuning records at: /kaggle/working/benchmarks/tuning/resnet18/database_tuning_record.json
+[22:58:09] /project/src/relax/transform/meta_schedule.cc:95: Warning: Creating JSONDatabase. Workload at: /kaggle/working/benchmarks/tuning/resnet18/database_workload.json, Tuning records at: /kaggle/working/benchmarks/tuning/resnet18/database_tuning_record.json
 
-[22:58:09] /project/src/relax/transform/meta_schedule.cc:95: Warning: Creating JSONDatabase. Workload at: /kaggle/working/ai624_a5/tuning/resnet18/database_workload.json, Tuning records at: /kaggle/working/ai624_a5/tuning/resnet18/database_tuning_record.json
+[22:58:09] /project/src/relax/transform/meta_schedule.cc:95: Warning: Creating JSONDatabase. Workload at: /kaggle/working/benchmarks/tuning/resnet18/database_workload.json, Tuning records at: /kaggle/working/benchmarks/tuning/resnet18/database_tuning_record.json
 [22:58:20] /project/include/tvm/topi/transform.h:1256: Warning: Fast mode segfaults when there are out-of-bounds indices. Make sure input indices are in bound
 [22:58:20] /project/include/tvm/topi/transform.h:1256: Warning: Fast mode segfaults when there are out-of-bounds indices. Make sure input indices are in bound
 [22:58:20] /project/src/tirx/op/op.cc:886: Warning: Detected pow(x, y) where y >= 3, it is recommended to avoid this as it may lead to uninteded behaviors when x < 0. Perhaps with `x * x * x ...` or `pow(x, 2) * pow(x, 2) ...`.
@@ -2095,7 +2105,7 @@ GPT-2 fused+DLight compiled in 3.7s
 [22:58:24] /project/src/tirx/op/op.cc:886: Warning: Detected pow(x, y) where y >= 3, it is recommended to avoid this as it may lead to uninteded behaviors when x < 0. Perhaps with `x * x * x ...` or `pow(x, 2) * pow(x, 2) ...`.
 [22:58:24] /project/src/tirx/op/op.cc:886: Warning: Detected pow(x, y) where y >= 3, it is recommended to avoid this as it may lead to uninteded behaviors when x < 0. Perhaps with `x * x * x ...` or `pow(x, 2) * pow(x, 2) ...`.
 2026-12-08 22:58:26 [INFO] LocalBuilder: max_workers = 4
-2026-12-08 22:58:29 [INFO] Logging directory: /kaggle/working/ai624_a5/tuning/gpt2/logs
+2026-12-08 22:58:29 [INFO] Logging directory: /kaggle/working/benchmarks/tuning/gpt2/logs
 2026-12-08 22:58:30 [INFO] LocalRunner: max_workers = 1
 2026-12-08 22:58:33 [INFO] [task_scheduler.cc:172] Initializing Task #0: "fused_matmul_add2"
 2026-12-08 22:58:33 [INFO] [task_scheduler.cc:172] Initializing Task #1: "fused_matmul5_add4"
@@ -2499,10 +2509,10 @@ Total latency (us): 966982
 Total trials: 224
 Total latency (us): 966982
 
-[23:19:46] /project/src/relax/transform/meta_schedule.cc:95: Warning: Creating JSONDatabase. Workload at: /kaggle/working/ai624_a5/tuning/gpt2/database_workload.json, Tuning records at: /kaggle/working/ai624_a5/tuning/gpt2/database_tuning_record.json
-[23:19:46] /project/src/relax/transform/meta_schedule.cc:95: Warning: Creating JSONDatabase. Workload at: /kaggle/working/ai624_a5/tuning/gpt2/database_workload.json, Tuning records at: /kaggle/working/ai624_a5/tuning/gpt2/database_tuning_record.json
+[23:19:46] /project/src/relax/transform/meta_schedule.cc:95: Warning: Creating JSONDatabase. Workload at: /kaggle/working/benchmarks/tuning/gpt2/database_workload.json, Tuning records at: /kaggle/working/benchmarks/tuning/gpt2/database_tuning_record.json
+[23:19:46] /project/src/relax/transform/meta_schedule.cc:95: Warning: Creating JSONDatabase. Workload at: /kaggle/working/benchmarks/tuning/gpt2/database_workload.json, Tuning records at: /kaggle/working/benchmarks/tuning/gpt2/database_tuning_record.json
 
-[23:19:46] /project/src/relax/transform/meta_schedule.cc:95: Warning: Creating JSONDatabase. Workload at: /kaggle/working/ai624_a5/tuning/gpt2/database_workload.json, Tuning records at: /kaggle/working/ai624_a5/tuning/gpt2/database_tuning_record.json
+[23:19:46] /project/src/relax/transform/meta_schedule.cc:95: Warning: Creating JSONDatabase. Workload at: /kaggle/working/benchmarks/tuning/gpt2/database_workload.json, Tuning records at: /kaggle/working/benchmarks/tuning/gpt2/database_tuning_record.json
 [23:19:47] /project/src/tirx/op/op.cc:886: Warning: Detected pow(x, y) where y >= 3, it is recommended to avoid this as it may lead to uninteded behaviors when x < 0. Perhaps with `x * x * x ...` or `pow(x, 2) * pow(x, 2) ...`.
 [23:19:47] /project/src/tirx/op/op.cc:886: Warning: Detected pow(x, y) where y >= 3, it is recommended to avoid this as it may lead to uninteded behaviors when x < 0. Perhaps with `x * x * x ...` or `pow(x, 2) * pow(x, 2) ...`.
 

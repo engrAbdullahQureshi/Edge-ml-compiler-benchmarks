@@ -9,8 +9,8 @@
 0.00s - to python to disable frozen modules.
 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
 Platform: kaggle, session: llamacpp, python: /usr/bin/python3, CPUs usable: [0, 1, 2, 3]
-WORK:    /kaggle/working/ai624_a5
-SCRATCH: /tmp/ai624_scratch
+WORK:    /kaggle/working/benchmarks
+SCRATCH: /tmp/bench_scratch
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/loop2       20G  392K   20G   1% /kaggle/working
 overlay         8.0T  5.6T  2.5T  70% /
@@ -64,7 +64,7 @@ Or undo this operation with:
 
 Turn off this advice by setting config variable advice.detachedHead to false
 
-Patched /tmp/ai624_scratch/llama.cpp/conversion/gpt2.py
+Patched /tmp/bench_scratch/llama.cpp/conversion/gpt2.py
 -- Found OpenMP: TRUE (found version "4.5")  
 -- Including CPU backend
 -- x86 detected
@@ -74,7 +74,7 @@ Patched /tmp/ai624_scratch/llama.cpp/conversion/gpt2.py
 -- Generating embedded license file for target: llama-app
 -- Configuring done (2.4s)
 -- Generating done (0.4s)
--- Build files have been written to: /tmp/ai624_scratch/llama.cpp/build
+-- Build files have been written to: /tmp/bench_scratch/llama.cpp/build
 [  0%] Built target llama-common-base
 [  0%] Built target cpp-httplib
 [  5%] Built target ggml-base
@@ -102,7 +102,7 @@ Writing:  66%|██████▋   | 331M/498M [00:04<00:02, 76.0Mbyte/s]
 Writing:  68%|██████▊   | 340M/498M [00:04<00:02, 74.5Mbyte/s]
 Writing: 100%|██████████| 498M/498M [00:04<00:00, 384Mbyte/s] 
 Writing: 100%|██████████| 498M/498M [00:04<00:00, 116Mbyte/s]
-INFO:hf-to-gguf:Model successfully exported to /kaggle/working/ai624_a5/models/gpt2-f32.gguf
+INFO:hf-to-gguf:Model successfully exported to /kaggle/working/benchmarks/models/gpt2-f32.gguf
 metadata keys: ['GGUF.version', 'GGUF.tensor_count', 'GGUF.kv_count', 'general.architecture', 'general.type', 'general.name', 'general.finetune', 'general.size_label', 'gpt2.block_count', 'gpt2.context_length', 'gpt2.embedding_length', 'gpt2.feed_forward_length', 'gpt2.attention.head_count', 'gpt2.attention.layer_norm_epsilon', 'general.file_type', 'general.quantization_version', 'tokenizer.ggml.model', 'tokenizer.ggml.pre', 'tokenizer.ggml.tokens', 'tokenizer.ggml.token_type', 'tokenizer.ggml.merges', 'tokenizer.ggml.bos_token_id', 'tokenizer.ggml.eos_token_id', 'tokenizer.ggml.add_bos_token', 'tokenizer.ggml.add_eos_token']
 blk.0.attn_qkv.bias          F32   [np.uint64(2304)]
 blk.0.attn_qkv.weight        F32   [np.uint64(768), np.uint64(2304)]

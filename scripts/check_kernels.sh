@@ -16,7 +16,7 @@ api.authenticate()
 user = os.environ.get('KAGGLE_USER', 'abdullah54321')
 tail_n = int(sys.argv[1]) if len(sys.argv) > 1 else 1200
 
-for slug in ['pa5-tvm', 'pa5-llamacpp', 'pa5-litert']:
+for slug in ['bench-tvm', 'bench-llamacpp', 'bench-litert']:
     ref = f'{user}/{slug}'
     try:
         status = api.kernels_status(ref)

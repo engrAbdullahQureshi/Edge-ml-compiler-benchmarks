@@ -14,8 +14,8 @@ gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is in
 google-genai 2.12.1 requires typing-extensions<5.0.0,>=4.14.0, but you have typing-extensions 4.12.2 which is incompatible.
 langchain-protocol 0.0.20 requires typing-extensions<5.0.0,>=4.13.0, but you have typing-extensions 4.12.2 which is incompatible.
 openai 2.54.0 requires typing-extensions<5,>=4.14, but you have typing-extensions 4.12.2 which is incompatible.
-WORK:    /kaggle/working/ai624_a5
-SCRATCH: /tmp/ai624_scratch
+WORK:    /kaggle/working/benchmarks
+SCRATCH: /tmp/bench_scratch
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/loop2       20G  348K   20G   1% /kaggle/working
 overlay         8.0T  5.6T  2.5T  70% /
@@ -57,10 +57,16 @@ Failed to load /usr/local/lib/python3.13/dist-packages/torchao/_C_mxfp8.cpython-
 
 Failed to load /usr/local/lib/python3.13/dist-packages/torchao/_C_mxfp8.cpython-310-x86_64-linux-gnu.so: Could not load this library: /usr/local/lib/python3.13/dist-packages/torchao/_C_mxfp8.cpython-310-x86_64-linux-gnu.so
 Downloading: "https://download.pytorch.org/models/resnet18-f37072fd.pth" to /root/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth
-  0%|          | 0.00/44.7M [00:00<?, ?B/s]
-  0%|          | 0.00/44.7M [00:00<?, ?B/s] 79%|███████▉  | 35.5M/44.7M [00:00<00:00, 372MB/s]
- 79%|███████▉  | 35.5M/44.7M [00:00<00:00, 372MB/s]100%|██████████| 44.7M/44.7M [00:00<00:00, 387MB/s]
-100%|██████████| 44.7M/44.7M [00:00<00:00, 387MB/s]
+
+  0%|          | 0.00/44.7M [00:00<?, ?B/s]
+
+  0%|          | 0.00/44.7M [00:00<?, ?B/s]
+ 79%|███████▉  | 35.5M/44.7M [00:00<00:00, 372MB/s]
+
+ 79%|███████▉  | 35.5M/44.7M [00:00<00:00, 372MB/s]
+100%|██████████| 44.7M/44.7M [00:00<00:00, 387MB/s]
+
+100%|██████████| 44.7M/44.7M [00:00<00:00, 387MB/s]
 
 
 [PASS] C3 ResNet-18 export: max abs diff 0.00e+00
@@ -98,8 +104,8 @@ GPT-2: 615 operator nodes as exported, 760 after run_decompositions()
 /usr/lib/python3.13/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
   return cls.__new__(cls, *args)
 Saved:
-  /kaggle/working/ai624_a5/models/resnet18.pt2  (47.6 MB)
-  /kaggle/working/ai624_a5/models/gpt2.pt2  (499.1 MB)
+  /kaggle/working/benchmarks/models/resnet18.pt2  (47.6 MB)
+  /kaggle/working/benchmarks/models/gpt2.pt2  (499.1 MB)
 
 On your own computer:
   pip install ai-edge-model-explorer==0.1.34 torch==2.11.0
@@ -130,13 +136,13 @@ INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
 
 INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
 Saved:
-  /kaggle/working/ai624_a5/models/tiny.pt2  (0.0 MB)
-  /kaggle/working/ai624_a5/models/tiny_fp32.tflite  (0.0 MB)
+  /kaggle/working/benchmarks/models/tiny.pt2  (0.0 MB)
+  /kaggle/working/benchmarks/models/tiny_fp32.tflite  (0.0 MB)
 
 On your own computer:
   pip install ai-edge-model-explorer==0.1.34 torch==2.11.0
   model-explorer tiny.pt2 tiny_fp32.tflite
-Model name: /kaggle/working/ai624_a5/models/tiny_fp32.tflite
+Model name: /kaggle/working/benchmarks/models/tiny_fp32.tflite
 Original model size: 3.39 KiB
 Quantized model size: 2.84 KiB
 Quantization Ratio: 0.84 (1.2x smaller)
@@ -265,25 +271,39 @@ gpt2: XNNPACK 196.6444 ms, built-in 1328.8145 ms
   top-5 ops with XNNPACK: []
   top-5 ops built-in:     []
 [PASS] T3.2 delegation+profiling: see logs/t3_2_delegation_profile.json
-Model name: /kaggle/working/ai624_a5/models/resnet18_fp32.tflite
+Model name: /kaggle/working/benchmarks/models/resnet18_fp32.tflite
 Original model size: 44.61 MiB
 Quantized model size: 11.26 MiB
 Quantization Ratio: 0.25 (4.0x smaller)
 Total time: 38.59 ms
-Generating Quantization Parameters::   0%|          | 0/647 [00:00<?, ?it/s]
-Generating Quantization Parameters::   0%|          | 0/647 [00:00<?, ?it/s]Generating Quantization Parameters::   1%|          | 4/647 [00:00<00:23, 27.72it/s]
-Generating Quantization Parameters::   1%|          | 4/647 [00:00<00:23, 27.72it/s]Generating Quantization Parameters::  49%|████▉     | 316/647 [00:00<00:00, 1541.57it/s]
-Generating Quantization Parameters::  49%|████▉     | 316/647 [00:00<00:00, 1541.57it/s]Generating Quantization Parameters::  97%|█████████▋| 628/647 [00:00<00:00, 2147.67it/s]
-Generating Quantization Parameters::  97%|█████████▋| 628/647 [00:00<00:00, 2147.67it/s]Generating Quantization Parameters:: 100%|██████████| 647/647 [00:00<00:00, 1798.16it/s]
-Generating Quantization Parameters:: 100%|██████████| 647/647 [00:00<00:00, 1798.16it/s]
+
+Generating Quantization Parameters::   0%|          | 0/647 [00:00<?, ?it/s]
+
+Generating Quantization Parameters::   0%|          | 0/647 [00:00<?, ?it/s]
+Generating Quantization Parameters::   1%|          | 4/647 [00:00<00:23, 27.72it/s]
+
+Generating Quantization Parameters::   1%|          | 4/647 [00:00<00:23, 27.72it/s]
+Generating Quantization Parameters::  49%|████▉     | 316/647 [00:00<00:00, 1541.57it/s]
+
+Generating Quantization Parameters::  49%|████▉     | 316/647 [00:00<00:00, 1541.57it/s]
+Generating Quantization Parameters::  97%|█████████▋| 628/647 [00:00<00:00, 2147.67it/s]
+
+Generating Quantization Parameters::  97%|█████████▋| 628/647 [00:00<00:00, 2147.67it/s]
+Generating Quantization Parameters:: 100%|██████████| 647/647 [00:00<00:00, 1798.16it/s]
+
+Generating Quantization Parameters:: 100%|██████████| 647/647 [00:00<00:00, 1798.16it/s]
 
 
-Applying Transformations to tensors::   0%|          | 0/766 [00:00<?, ?it/s]
-Applying Transformations to tensors::   0%|          | 0/766 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 766/766 [00:00<00:00, 151078.57it/s]
-Applying Transformations to tensors:: 100%|██████████| 766/766 [00:00<00:00, 151078.57it/s]
+
+Applying Transformations to tensors::   0%|          | 0/766 [00:00<?, ?it/s]
+
+Applying Transformations to tensors::   0%|          | 0/766 [00:00<?, ?it/s]
+Applying Transformations to tensors:: 100%|██████████| 766/766 [00:00<00:00, 151078.57it/s]
+
+Applying Transformations to tensors:: 100%|██████████| 766/766 [00:00<00:00, 151078.57it/s]
 
 
-Model name: /kaggle/working/ai624_a5/models/gpt2_fp32.tflite
+Model name: /kaggle/working/benchmarks/models/gpt2_fp32.tflite
 Original model size: 472.28 MiB
 Quantized model size: 120.38 MiB
 Quantization Ratio: 0.25 (3.9x smaller)
@@ -313,8 +333,8 @@ size MB (int8)          11.81       126.23
 lat ms (fp32)         20.7898     195.5558
 lat ms (int8)         24.6080     168.5740
 Saved:
-  /kaggle/working/ai624_a5/models/resnet18_int8.tflite  (11.8 MB)
-  /kaggle/working/ai624_a5/models/gpt2_int8.tflite  (126.2 MB)
+  /kaggle/working/benchmarks/models/resnet18_int8.tflite  (11.8 MB)
+  /kaggle/working/benchmarks/models/gpt2_int8.tflite  (126.2 MB)
 
 On your own computer:
   pip install ai-edge-model-explorer==0.1.34 torch==2.11.0
