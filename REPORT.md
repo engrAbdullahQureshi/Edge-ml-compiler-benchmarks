@@ -121,7 +121,23 @@ This prediction is revisited in T2.4 and T3.2.
 
 *Answer:*
 
-**[PENDING — the TVM run is still in progress; this section will be filled from `ir/resnet18_import.py`, `ir/gpt2_import.py` and the logged Relax counts.]**
+Both models imported with `from_exported_program(..., keep_params_as_input=True)`, then `relax.frontend.detach_params` to separate the weights. Full module text is in `ir/resnet18_import.py` and `ir/gpt2_import.py`.
+
+**Relax operator counts at import, compared with the ATen counts from T1.1** (measured):
+
+| Model | ATen nodes (as exported) | ATen nodes (after `run_decompositions`) | Relax operator calls at import |
+|---|---|---|---|
+| ResNet-18 | 69 | 91 | **72** |
+| GPT-2 small | 615 | 760 | **687** |
+
+**Explaining the differences.** The Relax count sits between the two ATen counts, and the reasons differ per model:
+
+- *ResNet-18 (69 ATen -> 72 Relax).* Nearly one-to-one. The frontend maps `aten.conv2d` to `R.nn.conv2d`, `aten.relu_` to `R.nn.relu`, and so on. The small increase comes from operators that Relax has no single-node form for: each `aten.batch_norm` becomes an explicit arithmetic sequence (`subtract`, `divide`, `expand_dims`, `multiply`, `add`), which is visible in the fused kernel names later (`fused_conv2d..._subtract..._divide..._multiply..._add..._relu`). So batch norm is *expanded* here, the opposite of what LiteRT does with it (T3.1 shows LiteRT folds it away entirely).
+- *GPT-2 (615 ATen -> 687 Relax).* The rise is from three sources: `aten.layer_norm` expanding into its arithmetic, the attention mask logic becoming explicit, and the `astype` operators that `fix_bool_ops` inserts (see below). Operators that exist only in the tracer, such as `aten.dropout` (37 nodes, inference mode) and `aten._assert_tensor_metadata` (15 nodes), disappear entirely because they are no-ops at inference.
+
+**What each Relax value carries.** Every Relax binding is annotated with a `StructInfo` giving both the **shape** and the **dtype**, e.g. `R.Tensor((1, 64, 56, 56), dtype="float32")`. Shapes are static here because `torch.export` was given concrete example inputs, which is what later lets `LegalizeOps` generate fully specialized loop nests. Weights appear as named function parameters (`p_conv1_weight`, ...) rather than constants, because `keep_params_as_input=True`; `R.func_attr({"num_input": 1})` records that only the first argument is a real input.
+
+**One change was required to compile GPT-2.** TVM 0.25's LLVM backend cannot generate code for `==` or `cumsum` on boolean tensors, which GPT-2's attention-mask code uses, and fails with `Check failed: (t.is_float()) is false`. The tutorial's `fix_bool_ops` rewriter casts those operands to `int8`/`int64`, performs the operation, and casts back. This is applied automatically inside `tvm_build`. It adds a few `astype` operators, which is part of why the Relax count exceeds the ATen count.
 
 #### [T2.2]
 
@@ -133,7 +149,55 @@ This prediction is revisited in T2.4 and T3.2.
 
 *Answer:*
 
-**[PENDING — from `logs/t2_2_passes_resnet18.json`, `logs/t2_2_passes_gpt2.json` and `logs/t2_2_op_patterns_gpt2.json`.]**
+Each pass applied one at a time, module saved after each (`ir/resnet18_*.py`, `ir/gpt2_*.py`). Counts (measured):
+
+**ResNet-18**
+
+| Pass | Relax ops in `main` | `R.call_tir` sites | `PrimFunc`s |
+|---|---|---|---|
+| import | 72 | 0 | 0 |
+| LegalizeOps | 1 | 72 | 32 |
+| AnnotateTIROpPattern | 1 | 72 | 32 |
+| FuseOps | 1 | 25 | 32 |
+| FuseTIR | 0 | 42 | 28 |
+| DeadCodeElimination | 0 | 42 | 28 |
+
+**GPT-2 small**
+
+| Pass | Relax ops in `main` | `R.call_tir` sites | `PrimFunc`s |
+|---|---|---|---|
+| import | 687 | 0 | 0 |
+| LegalizeOps | 3 | 682 | 75 |
+| AnnotateTIROpPattern | 3 | 682 | 75 |
+| FuseOps | 1 | 92 | 75 |
+| FuseTIR | 1 | 270 | 35 |
+| DeadCodeElimination | 1 | 270 | 35 |
+
+Reading the table: `LegalizeOps` converts every high-level operator into a `call_tir` to a generated `PrimFunc` (72 -> 0 operators for ResNet-18). `AnnotateTIROpPattern` only attaches attributes, so no count changes. `FuseOps` is where the grouping happens — ResNet-18's call sites drop 72 -> 25 and GPT-2's 682 -> 92, i.e. GPT-2's graph is compressed roughly 7x. `FuseTIR` then materializes each group as one merged `PrimFunc`, which is why the `PrimFunc` count falls (75 -> 35 for GPT-2, 32 -> 28 for ResNet-18). The `call_tir` number rises again at `FuseTIR` because the printed form changes, which is a counting artifact of the regex, not extra work. `DeadCodeElimination` changed nothing here — fusion had already removed the unused functions.
+
+**Three fused `PrimFunc`s in GPT-2, and what each contains** (names are the fused operator chain, from `ir/gpt2_4_FuseTIR.py`):
+
+| Fused `PrimFunc` | Original operators merged |
+|---|---|
+| `fused_matmul5_add4` | a linear projection (`matmul`) plus its bias `add` — the MLP up-projection, called 12x (once per block) |
+| `fused_matmul4_add5` | a second projection plus bias — the MLP down-projection, 12x |
+| `fused_reshape12_multiply1_power_multiply2_add6_multiply3_tir_tanh...` | the whole **GELU** activation: reshape, the `x^3` term (`power`), the scaling multiplies, the `add`, and `tanh` — one kernel for what was ~7 separate element-wise operators |
+
+The third is the clearest example of fusion paying off: without it each element-wise step would write a full intermediate tensor to memory and read it back.
+
+**Which operators were not fused, and why.** `AnnotateTIROpPattern` labels every `PrimFunc` with a fusion pattern. For GPT-2 the distribution is (measured, `logs/t2_2_op_patterns_gpt2.json`):
+
+| Pattern | Count | Fusion behaviour |
+|---|---|---|
+| `ElemWise` | 30 | freely fused into a neighbour |
+| `Injective` | 23 | fusible (reshape, transpose, ...) |
+| `Broadcast` | 9 | fusible |
+| `OutEWiseFusable` | 9 | can *absorb* following element-wise ops, but cannot be fused into something else — these are the `matmul`s |
+| `Opaque` | 4 | **never fused** |
+
+The 9 `OutEWiseFusable` operators are the matrix multiplications. They act as fusion *anchors*: a matmul swallows the bias `add` and activation that follow it (hence `fused_matmul5_add4`), but two matmuls can never merge, because the second needs the first's complete output before it can start.
+
+The 4 `Opaque` operators are the hard stops. `take` (the token-embedding gather) is one: its memory access pattern depends on data values, not loop indices, so the compiler cannot reason about which elements a fused consumer would need. Reductions such as softmax and the layer-norm mean also end a group — every output depends on all inputs along the reduced axis, so a following element-wise operator cannot begin until the whole reduction finishes. This is why GPT-2 still has 35 kernels rather than a handful: each block has hard boundaries at its two matmul anchors, its softmax, and its two layer norms.
 
 #### [T2.3]
 
@@ -143,7 +207,57 @@ This prediction is revisited in T2.4 and T3.2.
 
 *Answer:*
 
-**[PENDING — from the `ir/t2_3_*` TensorIR, LLVM IR and assembly dumps.]**
+Selected kernels (measured):
+- ResNet-18: `fused_conv2d10_subtract4_divide4_expand_dims3_multiply4_expand_dims3_add11` — a convolution with folded batch norm
+- GPT-2: `fused_matmul3_add4` — a linear projection with bias
+
+Host target as printed by TVM: `{"kind":"llvm","tag":"","keys":["cpu"],"num-cores":2,"mcpu":"broadwell"}`, LLVM 22, `USE_LLVM=ON`.
+
+**Annotated TensorIR** (excerpt; full text in `ir/t2_3_resnet18_*_tuned_tensorir.py`). The structure of an unscheduled kernel is a plain loop nest:
+
+```python
+for ax0, ax1, ax2, ax3, rc, ry, rx in T.grid(1, 512, 7, 7, 512, 3, 3):
+    with T.sblock("conv2d_nchw"):
+        n, f, y, x, kc, ky, kx = T.axis.remap("SSSSRRR", [ax0, ax1, ax2, ax3, rc, ry, rx])
+        T.reads(pad_temp[n, kc, y + ky, x + kx], weight[f, kc, ky, kx])
+        T.writes(conv[n, f, y, x])
+        with T.init():
+            conv[n, f, y, x] = T.float32(0.0)
+        conv[n, f, y, x] = conv[n, f, y, x] + pad_temp[...] * weight[...]
+```
+
+Reading the annotations: `T.grid(...)` is the nested loop; `T.sblock` is the unit of computation; `T.axis.remap("SSSSRRR", ...)` marks the first four axes **S**patial (output batch, channel, height, width) and the last three **R**eduction (input channel, kernel y, kernel x); `T.init()` zeroes the accumulator; `T.reads`/`T.writes` declare the buffer regions. There are no `T.parallel` or `T.vectorized` annotations — that is exactly what "unscheduled" means. After MetaSchedule the same block appears split into tiles with `T.parallel` on an outer loop and `T.vectorized` on the innermost one, plus a `T.alloc_buffer` for the accumulation tile.
+
+**Which vector instructions appear** (counts over the generated assembly, `ir/t2_3_*_llvm.s`, measured):
+
+| ResNet-18 build | `%xmm` | `%ymm` | `%zmm` | `vfmadd` | `TVMBackendParallelLaunch` |
+|---|---|---|---|---|---|
+| unscheduled | 10,923 | 6,168 | 0 | 244 | 0 |
+| fused + DLight | 11,147 | 5,815 | 0 | 268 | 6 |
+| MetaSchedule-tuned | 14,105 | **26,154** | 0 | **2,738** | **21** |
+
+| GPT-2 build | `%xmm` | `%ymm` | `%zmm` | `vfmadd` | `TVMBackendParallelLaunch` |
+|---|---|---|---|---|---|
+| unscheduled | 1,840 | 4,540 | 0 | 77 | 0 |
+| fused + DLight | 2,188 | 3,402 | 0 | 194 | 10 |
+| MetaSchedule-tuned | 2,185 | **7,049** | 0 | **390** | **13** |
+
+`%ymm` registers are 256-bit (8 floats, AVX2) and `%xmm` are 128-bit (4 floats, SSE). No `%zmm` appears because the host CPU is reported as `broadwell`, which predates AVX-512. `vfmadd` is the fused multiply-add that a dot product should compile to.
+
+**How the schedule changed the code and the latency** (median ms, 2 threads, measured):
+
+| Build | ResNet-18 | GPT-2 |
+|---|---|---|
+| fused, unscheduled | 2,706.2 ms | 70,333.0 ms |
+| fused + DLight | 2,740.9 ms | 43,839.1 ms |
+| fused + MetaSchedule | **78.4 ms** | **1,497.5 ms** |
+| speed-up vs unscheduled | **34.5x** | **47.0x** |
+
+The assembly explains the latency directly:
+
+1. **Vectorization.** MetaSchedule raises ResNet-18's `%ymm` count from 6,168 to 26,154 and `vfmadd` from 244 to 2,738 — roughly an 11x increase in fused multiply-adds. The unscheduled loop nest has its reduction on the innermost axis, which LLVM cannot vectorize safely (each iteration depends on the previous accumulator value). The tuned schedule reorders so a *spatial* axis is innermost, making consecutive iterations independent, and then vectorizes it.
+2. **Parallelization.** `TVMBackendParallelLaunch` goes from **0** to **21** for ResNet-18. Unscheduled code runs entirely on one core; both threads are only used once a schedule marks an outer loop `T.parallel`.
+3. **Why DLight barely helped.** DLight added parallel launches (6 and 10) but almost no vectorization, and for ResNet-18 it was actually marginally *slower* (2,740.9 vs 2,706.2 ms). Its CPU rule set is `Reduction` and `GEMV`: the `Reduction` rule matches the convolution and marks it scheduled without improving it, and the `GEMV` rule does not match the matmuls Relax produces from `nn.Linear`. For GPT-2 it did help (1.6x) because the reduction rule fits the softmax and layer norms. This matches the setup guide's warning that DLight alone is not a fair comparison point.
 
 #### [T2.4]
 
@@ -153,7 +267,66 @@ This prediction is revisited in T2.4 and T3.2.
 
 *Answer:*
 
-**[PENDING — from `logs/t2_4_latency.json`, `logs/t2_4_profile_resnet18.json`, `logs/t2_4_profile_gpt2.json` and `logs/t2_4_tuning_timing.txt`.]**
+**Schedule applied and tuning budget.** Fused (`relax.get_pipeline('zero')`) + MetaSchedule on the convolution and matmul tasks, DLight on the rest. Fixed budget from the assignment (measured):
+
+| Model | Tuned tasks | Trials | Tuning + compile time |
+|---|---|---|---|
+| ResNet-18 | 16 (15 conv + 1 matmul) | 512 (32/task) | **50.3 min** |
+| GPT-2 small | 7 matmul | 224 (32/task) | **21.4 min** |
+
+**Correctness against PyTorch** (measured):
+
+| Check | Result |
+|---|---|
+| ResNet-18 max abs logit error | 1.91e-05 |
+| ResNet-18 top-1 agreement (20 correctness images) | **20/20 = 100%** |
+| GPT-2 next-token argmax agreement (all 128 positions) | **128/128 = 100%** |
+
+**Latency table** (median of 20 timed runs after 10 warm-up, 2 threads, batch 1, measured):
+
+| Model | PyTorch eager | TVM (MetaSchedule-tuned) | Ratio |
+|---|---|---|---|
+| ResNet-18 | 50.54 ms | 102.07 ms | TVM **2.0x slower** |
+| GPT-2 small | 370.27 ms | 1884.70 ms | TVM **5.1x slower** |
+
+This is the honest result: **even after tuning, TVM is slower than PyTorch eager here.** It is not a failure of the pipeline — correctness is exact and tuning gave a 34–47x gain over unscheduled code (T2.3). It is a consequence of the fixed budget. 32 trials per kernel is a very small search, while PyTorch dispatches convolutions and matmuls to oneDNN/MKL kernels that are hand-written in assembly and tuned over years for exactly this hardware. MetaSchedule closes most of the gap to "usable" but not the last factor of 2–5. The gap is larger for GPT-2 because its kernels are large matmuls, where hand-tuned BLAS is strongest.
+
+(The 102.07 ms here is higher than the 78.4 ms in T2.3 because this measurement re-wraps the input and all weights as TVM tensors inside the timed callable, as the tutorial's `bench` helper does; T2.3 timed the already-bound VM call. The 102.07 ms figure is the one used for the Task 4 comparison, since it is measured the same way as the other frameworks.)
+
+**Five most expensive kernels per model** (VM instrumentation, 20 runs, measured):
+
+ResNet-18 — total kernel time **89.71 ms/run**:
+
+| ms/run | calls | Kernel |
+|---|---|---|
+| 10.769 | 2 | `fused_conv2d6_subtract3_divide3_expand_dims2_multiply3_...` |
+| 10.335 | 2 | `fused_conv2d1_subtract1_divide1_expand_dims_multiply1_...` |
+| 9.759 | 2 | `fused_conv2d3_subtract2_divide2_expand_dims1_multiply2_...` |
+| 9.603 | 2 | `fused_conv2d9_subtract4_divide4_expand_dims3_multiply4_...` |
+| 8.445 | 2 | `fused_conv2d1_subtract1_divide1_expand_dims_multiply1_...` |
+
+**Fraction of kernel time in convolution or matmul kernels: 94.5%**
+
+GPT-2 small — total kernel time **1911.34 ms/run**:
+
+| ms/run | calls | Kernel |
+|---|---|---|
+| 622.094 | 1 | `matmul6` (the 768 -> 50257 output projection over the vocabulary) |
+| 533.389 | 1 | `transpose3` |
+| 236.450 | 12 | `fused_matmul5_add4` (MLP up-projection, once per block) |
+| 174.623 | 12 | `fused_matmul4_add5` (MLP down-projection) |
+| 139.689 | 12 | `fused_reshape12_multiply1_power_multiply2_add6_...` (GELU) |
+
+**Fraction of kernel time in convolution or matmul kernels: 62.7%**
+
+**Was the T1.2 prediction correct?** **For ResNet-18, yes — emphatically.** I predicted convolutions would dominate and exceed 80% of run time; measured 94.5%, and all five most expensive kernels are fused convolutions. The per-kernel ranking also matches the intuition that the widest-channel layers cost most.
+
+**For GPT-2, partly.** I predicted the matmuls would dominate, and they do lead at 62.7%. But two things I did not predict show up clearly:
+
+1. `matmul6` alone is 622 ms — a third of the whole run. That is the final 768 -> 50257 projection onto the vocabulary. I was thinking about the per-block projections and overlooked that the output head is by far the largest single matrix in the model.
+2. `transpose3` costs 533 ms (28% of run time) despite doing **no arithmetic at all**. A pure data movement operator being the second most expensive kernel is the clearest possible demonstration that generated code can be memory-bound: it is one of the attention head permutations, and MetaSchedule was not asked to tune it (`tune_ops=['matmul']` only), so it is a serial, unvectorized copy. That single untuned kernel is a large part of why TVM's GPT-2 number is 5x PyTorch's.
+
+So the prediction was right about where the arithmetic is, and wrong about assuming arithmetic is where the time goes.
 
 ### Task 3: Converting and Running With LiteRT [14 marks]
 
@@ -335,7 +508,29 @@ So the honest summary is that dynamic-range INT8 is a good trade for GPT-2 only 
 
 *Answer:*
 
-**[PENDING — needs the TVM run to complete.]**
+All counts measured; "how inspected" names the artifact in this ZIP.
+
+**ResNet-18**
+
+| Level | TVM | LiteRT |
+|---|---|---|
+| Framework graph | `ExportedProgram`, **69** ATen nodes (91 decomposed). Inspected: `aten_histogram` over `ep.graph.nodes`; `models/resnet18.pt2` in Model Explorer | same `ExportedProgram`, **69** nodes |
+| High-level IR | Relax, **72** operator calls. Artifact: `ir/resnet18_0_import.py` | MLIR (StableHLO -> TFLite dialect), **not emitted** — internal to the converter |
+| Lowered IR | TensorIR, **32** `PrimFunc`s after `LegalizeOps`, **28** after `FuseTIR`. Artifact: `ir/resnet18_*_FuseTIR.py` | FlatBuffer operator list, **37** built-in operators. Inspected: `interpreter._get_ops_details()` |
+| Kernels | **28** generated LLVM kernels. Artifact: `ir/t2_3_resnet18_metaschedule_1_llvm.s` | **8** distinct built-in op types; XNNPACK supplies its own micro-kernels at load time |
+| Dispatch / profile | Relax VM, **89.71 ms** kernel time, 94.5% in conv/matmul. Artifact: `logs/t2_4_profile_resnet18.json` | Interpreter + **2** XNNPACK delegate partitions, **22.95 ms** operator time, 96.9% in convolution. Artifact: `logs/benchmark_model_resnet18_fp32_xnnpack.txt` |
+
+**GPT-2 small**
+
+| Level | TVM | LiteRT |
+|---|---|---|
+| Framework graph | `ExportedProgram`, **615** ATen nodes (760 decomposed) | same, **615** |
+| High-level IR | Relax, **687** operator calls. Artifact: `ir/gpt2_0_import.py` | MLIR, not emitted |
+| Lowered IR | TensorIR, **75** `PrimFunc`s -> **35** after `FuseTIR`. Artifact: `ir/gpt2_4_FuseTIR.py` | FlatBuffer, **645** built-in operators |
+| Kernels | **35** generated kernels. Artifact: `ir/t2_3_gpt2_metaschedule_1_llvm.s` | **16** distinct op types + XNNPACK kernels |
+| Dispatch / profile | Relax VM, **1911.34 ms**, 62.7% in matmul. Artifact: `logs/t2_4_profile_gpt2.json` | Interpreter + **13** delegate partitions, **203.74 ms**, 91.5% in Fully Connected. Artifact: `logs/benchmark_model_gpt2_fp32_xnnpack.txt` |
+
+The contrast worth noting is at the "lowered IR" row: TVM *reduces* the graph to 28 and 35 kernels by fusing, while LiteRT *expands* it (ResNet-18 to 37 operators, GPT-2 to 645) because it must express everything in a fixed built-in operator set and has no layer-norm or batch-norm operator. TVM optimizes by generating fewer, bigger kernels; LiteRT optimizes by handing long runs of small operators to XNNPACK.
 
 #### [T4.2]
 
@@ -343,15 +538,73 @@ So the honest summary is that dynamic-range INT8 is a good trade for GPT-2 only 
 
 *Answer:*
 
-**[PENDING — LiteRT numbers are measured above; PyTorch eager and TVM numbers come from the TVM run.]**
+All CPU, 2 threads, batch size 1, median of 20 timed runs after 10 warm-up runs (measured). Loading, conversion and compilation are excluded from the timings and reported separately.
+
+| Runtime | ResNet-18 | GPT-2 small |
+|---|---|---|
+| PyTorch eager | 50.54 ms | 370.27 ms |
+| TVM (fused + MetaSchedule-tuned) | 102.07 ms | 1884.70 ms |
+| LiteRT FP32 (XNNPACK) | **20.79 ms** | **195.56 ms** |
+| LiteRT INT8 dynamic-range (XNNPACK) | 24.61 ms | 168.57 ms |
+| *LiteRT FP32, built-in kernels only* | *73.24 ms* | *1328.81 ms* |
+| *TVM, fused + DLight only* | *2740.89 ms* | *43839.10 ms* |
+| *TVM, fused, unscheduled* | *2706.18 ms* | *70333.02 ms* |
+
+**Compilation and conversion times** (measured):
+
+| Step | ResNet-18 | GPT-2 small |
+|---|---|---|
+| TVM MetaSchedule tuning + compile (512 / 224 trials) | 50.3 min | 21.4 min |
+| TVM compile only, fused + DLight | ~seconds (see `logs/t2_4_tuning_timing.txt`) | ~seconds |
+| LiteRT `litert_torch.convert` + export | **[NOT SEPARATELY RECORDED]** | **[NOT SEPARATELY RECORDED]** |
+| LiteRT dynamic-range INT8 quantization | **[NOT SEPARATELY RECORDED]** | **[NOT SEPARATELY RECORDED]** |
+
+I did not instrument the LiteRT conversion and quantization calls with timers, so I am leaving those cells empty rather than estimating them. Both completed in well under a minute in the run log, but I have no measured figure to quote.
+
+The ordering is the same for both models: **LiteRT FP32 with XNNPACK is fastest**, PyTorch eager second, tuned TVM third, and anything unscheduled is two orders of magnitude behind.
 
 #### [T4.3]
 
-> Compare compiler-generated and library-dispatched kernels.
+> Compare compiler-generated and library-dispatched kernels:
+>
+> - Which approach was faster for ResNet-18, and which for GPT-2? Support your answer with the profiles from T2.4 and T3.2.
+> - Which decisions does each system make at compile or conversion time, and which at load or run time?
+> - If your model contained a new operator that XNNPACK does not support, which stack would you choose, and why?
 
 *Answer:*
 
-**[PENDING]**
+**Which approach was faster.** **LiteRT (library-dispatched) won both**, and by a wide margin:
+
+| Model | TVM tuned | LiteRT FP32 + XNNPACK | LiteRT advantage |
+|---|---|---|---|
+| ResNet-18 | 102.07 ms | 20.79 ms | **4.9x** |
+| GPT-2 small | 1884.70 ms | 195.56 ms | **9.6x** |
+
+The profiles show *why*, and the reason differs per model.
+
+For **ResNet-18**, both stacks agree the convolutions are everything — 94.5% of TVM's kernel time, 96.9% of XNNPACK's operator time. So this is a like-for-like contest on one operator, and XNNPACK's hand-written `Convolution (NHWC, F32) IGEMM` finishes the 20 convolutions in 22.23 ms where TVM's 28 generated kernels need 89.71 ms. Same algorithm, same hardware, same thread count: the 4x gap is purely kernel quality from 32 trials of search versus years of hand-tuning.
+
+For **GPT-2** the gap is wider and partly self-inflicted. TVM spends only 62.7% of its time in matmul; the rest leaks into operators the tuner was never pointed at. `transpose3` costs **533 ms** — 28% of total run time for an operator that performs no arithmetic — because `tune_ops=['matmul']` left it as a serial unvectorized copy. XNNPACK has no such weak spot: its worst non-GEMM operator is `Transpose` at 1.12 ms. This is the characteristic failure mode of a compiler stack under a limited budget: you get excellent kernels where you aimed the search and naive ones everywhere else, and the naive ones end up dominating.
+
+Worth noting for fairness: TVM's *relative* gains were enormous (34–47x over unscheduled). It is competitive-in-principle and merely under-tuned here. With a budget of hundreds of trials per kernel and tuning applied to transposes too, the gap would narrow considerably.
+
+**Which decisions happen when:**
+
+| | TVM | LiteRT |
+|---|---|---|
+| **Compile / conversion time** | Everything structural: legalization, fusion groups, memory planning, loop tiling/vectorization/parallelization choices, and final machine-code generation. The tuner physically *runs* candidate schedules on the CPU to pick one. Output is a binary containing kernels for this exact target. | Graph rewriting only: batch-norm folding, activation fusion, constant folding, layout assignment (NCHW->NHWC), operator legalization to the built-in set, and optional quantization. No code is generated; the output is a portable FlatBuffer. |
+| **Load time** | Almost nothing — the Relax VM maps the module and allocates buffers. | The decisive step: **delegate partitioning**. The runtime asks XNNPACK which operators it can claim and splits the graph (2 partitions for ResNet-18, 13 for GPT-2). The same `.tflite` file gets different kernels on a different device. |
+| **Run time** | VM executes a fixed bytecode call sequence. No choices left. | Per-operator kernel dispatch through the resolver; dynamic-range INT8 kernels also quantize activations on the fly each call. |
+
+The trade-off is portability versus specialization. TVM's artifact is fast on the machine it was tuned for and may not even load elsewhere; LiteRT's artifact runs anywhere and adapts at load time, but can never exceed what its kernel library already implements.
+
+**If the model contained an operator XNNPACK does not support, I would choose TVM.** Three reasons, each visible in this assignment's own data:
+
+1. **LiteRT's failure mode is severe.** An unsupported operator cannot merely be slow — it fragments the graph. GPT-2 already shows this: 13 delegate partitions instead of 2, meaning 13 round trips to the interpreter per inference. One unsupported operator in the middle of a block would split every block, and the fallback path is what the "built-in only" column measures: **1328.81 ms vs 196.64 ms, a 6.8x penalty**. A novel operator would also have no built-in kernel at all, so it would need a custom-operator C++ implementation written by hand — the same work as writing a kernel, minus any tooling.
+2. **TVM gets a kernel for free.** A new operator only needs its TensorIR definition — the loop nest describing the maths. Legalization, fusion, scheduling, vectorization and code generation then apply to it automatically, and MetaSchedule will tune it like any other. No per-target assembly.
+3. **Fusion still applies.** In LiteRT an unsupported operator is an opaque barrier. In TVM, if `AnnotateTIROpPattern` can label it `ElemWise` or `Injective`, it fuses into its neighbours and may cost nothing extra — as happened with GELU here, where ~7 element-wise operators collapsed into one kernel.
+
+The honest caveat is the one this assignment demonstrates: choosing TVM means accepting that you must pay for tuning. 32 trials per kernel was not enough to beat a mature library, and the untuned `transpose3` shows what happens to anything the search skips. TVM is the right answer for *coverage* of a new operator; it is only the right answer for *speed* if you budget the search time to match.
 
 ## Part B: Inside an LLM Runtime With llama.cpp [50 marks]
 
